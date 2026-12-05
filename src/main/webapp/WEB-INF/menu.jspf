@@ -10,10 +10,15 @@
 			|| menuUri.endsWith("listaDocente.jsp")
 			|| menuUri.endsWith("registroDocente.jsp");
 
-	// El docente solo ve sus cursos: su principal es otra y no tiene Mantenedores
+	// Sin usuario en sesion no se entra a ninguna pagina del personal
 	entidades.Usuario menuUsuario = utils.SesionProject.getUsuario(request);
-	boolean menuDocente = menuUsuario != null
-			&& utils.Constantes.ROL_DOCENTE_STRING.equals(menuUsuario.getRol().getNombre());
+	if (menuUsuario == null) {
+		response.sendRedirect("login.jsp");
+		return;
+	}
+
+	// El docente solo ve sus cursos: su principal es otra y no tiene Mantenedores
+	boolean menuDocente = utils.Constantes.ROL_DOCENTE_STRING.equals(menuUsuario.getRol().getNombre());
 	String menuPrincipal = menuDocente ? "DocenteServlet?type=miscursos" : "index.jsp";
 	if (menuDocente) {
 		menuInicio = menuUri.endsWith("DocenteServlet"); // principalDocente.jsp se abre con forward

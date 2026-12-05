@@ -1,8 +1,12 @@
 package entidades;
 
+import java.io.Serializable;
+
 import java.time.LocalDate;
 
-public class Docente {
+public class Docente implements Serializable {
+
+	private static final long serialVersionUID = 1L;
 	
 	private int idDocente;
 	private String nombreCompleto;

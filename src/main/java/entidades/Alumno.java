@@ -1,9 +1,13 @@
 package entidades;
 
+import java.io.Serializable;
+
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 
-public class Alumno {
+public class Alumno implements Serializable {
+
+	private static final long serialVersionUID = 1L;
 
 	private int idAlumno;
 	private String codigo;

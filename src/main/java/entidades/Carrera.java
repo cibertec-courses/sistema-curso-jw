@@ -1,6 +1,10 @@
 package entidades;
 
-public class Carrera {
+import java.io.Serializable;
+
+public class Carrera implements Serializable {
+
+	private static final long serialVersionUID = 1L;
 
 	private int idCarrera;
 	private String nombre;

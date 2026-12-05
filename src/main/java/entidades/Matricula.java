@@ -1,7 +1,11 @@
 package entidades;
 
+import java.io.Serializable;
+
 // Un curso en el que esta matriculado el alumno (el curso trae su docente)
-public class Matricula {
+public class Matricula implements Serializable {
+
+	private static final long serialVersionUID = 1L;
 
 	private Curso curso;
 	private String periodo;
