@@ -15,7 +15,9 @@ import javax.servlet.http.HttpServletResponse;
 import dao.DAOFactory;
 import entidades.Docente;
 import entidades.Especialidad;
+import entidades.Usuario;
 import interfaces.DocenteInterface;
+import utils.SesionProject;
 
 /**
  * Servlet implementation class ServletDocente
@@ -64,12 +66,26 @@ public class DocenteSevlet extends HttpServlet {
 		case "delete":
 			eliminar(req, resp);
 			break;
+		case "miscursos":
+			misCursos(req, resp);
+			break;
 		default:
 			req.setAttribute("mensaje", "Opcion no valida: "+ type);
 			listar(req, resp);
 		}
 
 
+	}
+
+	// Principal del docente: lista los cursos que dicta el usuario en sesion
+	private void misCursos(HttpServletRequest request, HttpServletResponse response) throws ServletException, IOException {
+		Usuario usuario = SesionProject.getUsuario(request);
+		if (usuario == null || usuario.getDocente() == null) {
+			response.sendRedirect("login.jsp");
+			return;
+		}
+		request.setAttribute("cursos", model.listarCursosDocente(usuario.getDocente().getIdDocente()));
+		request.getRequestDispatcher("principalDocente.jsp").forward(request, response);
 	}
 
 	private void cargarEspecialidades(HttpServletRequest request) {

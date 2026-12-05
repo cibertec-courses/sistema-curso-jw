@@ -8,6 +8,7 @@ import java.sql.SQLException;
 import java.util.ArrayList;
 import java.util.List;
 
+import entidades.Curso;
 import entidades.Docente;
 import entidades.Especialidad;
 import interfaces.DocenteInterface;
@@ -178,8 +179,28 @@ public class DocenteModel implements DocenteInterface {
 		return lista;
 	}
 
+	@Override
+	public List<Curso> listarCursosDocente(int idDocente) {
+		List<Curso> lista = new ArrayList<>();
+		String sql = "{call sp_listar_cursos_docente(?)}";
 
-
-
+		try (Connection cn = MySQLConnection.getConnection();
+				CallableStatement cs = cn.prepareCall(sql)) {
+			cs.setInt(1, idDocente);
+			try (ResultSet rs = cs.executeQuery()) {
+				while (rs.next()) {
+					Curso c = new Curso();
+					c.setIdCurso(rs.getInt("idCurso"));
+					c.setCodigo(rs.getString("codigo"));
+					c.setNombre(rs.getString("nombre"));
+					c.setNivel(rs.getString("nivel"));
+					lista.add(c);
+				}
+			}
+		} catch (Exception e) {
+			e.printStackTrace();
+		}
+		return lista;
+	}
 
 }

@@ -11,6 +11,7 @@ import javax.servlet.http.HttpServletResponse;
 import dao.DAOFactory;
 import entidades.Usuario;
 import interfaces.UsuarioInterface;
+import utils.Constantes;
 import utils.SesionProject;
 
 @WebServlet("/LoginServlet")
@@ -57,7 +58,13 @@ public class LoginServlet extends HttpServlet {
 
 		modelo.registrarAcceso(u.getIdUsuario());
 		SesionProject.iniciar(request, u);
-		response.sendRedirect("index.jsp");
+
+		// El docente va a su pagina con sus cursos; el resto al menu principal
+		if (Constantes.ROL_DOCENTE_STRING.equals(u.getRol().getNombre()) && u.getDocente() != null) {
+			response.sendRedirect("DocenteServlet?type=miscursos");
+		} else {
+			response.sendRedirect("index.jsp");
+		}
 	}
 
 	private void logout(HttpServletRequest request, HttpServletResponse response) throws ServletException, IOException {

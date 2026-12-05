@@ -1,5 +1,6 @@
 package dao;
 
+import interfaces.AlumnoInterface;
 import interfaces.CursoInterface;
 import interfaces.DocenteInterface;
 import interfaces.UsuarioInterface;
@@ -16,6 +17,7 @@ public abstract class DAOFactory {
 	public abstract CursoInterface getCurso();
 	public abstract DocenteInterface getDocente();
 	public abstract UsuarioInterface getUsuario();
+	public abstract AlumnoInterface getAlumno();
 	
 	public static DAOFactory getDaoFactory (int tipo) {
 		// TODO Auto-generated constructor stub

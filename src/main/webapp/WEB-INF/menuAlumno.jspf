@@ -1,0 +1,19 @@
+<%@ page pageEncoding="UTF-8" %>
+<%-- Menu del Aula Virtual: se incluye en las paginas del alumno --%>
+<nav class="navbar navbar-expand bg-primary mb-4" data-bs-theme="dark">
+	<div class="container">
+		<a class="navbar-brand" href="principalAlumno.jsp"><i class="bi bi-mortarboard"></i> Aula Virtual</a>
+		<ul class="navbar-nav ms-auto">
+			<li class="nav-item dropdown">
+				<a class="nav-link dropdown-toggle" data-bs-toggle="dropdown" href="#" role="button">
+					<i class="bi bi-person-circle"></i> ${sessionScope.alumnoLogueado.nombreCompleto}
+				</a>
+				<ul class="dropdown-menu dropdown-menu-end">
+					<li><span class="dropdown-item-text small text-muted">${sessionScope.alumnoLogueado.codigo}</span></li>
+					<li><hr class="dropdown-divider"></li>
+					<li><a class="dropdown-item text-danger" href="LoginAlumnoServlet?type=logout"><i class="bi bi-box-arrow-right"></i> Cerrar sesión</a></li>
+				</ul>
+			</li>
+		</ul>
+	</div>
+</nav>

@@ -4,10 +4,13 @@ import java.time.Instant;
 import java.time.LocalDateTime;
 import java.time.ZoneId;
 import java.time.format.DateTimeFormatter;
+import java.util.List;
 
 import javax.servlet.http.HttpServletRequest;
 import javax.servlet.http.HttpSession;
 
+import entidades.Alumno;
+import entidades.Matricula;
 import entidades.Usuario;
 
 public class SesionProject {
@@ -33,6 +36,29 @@ public class SesionProject {
 	}
 	
 	
+	// Sesion del alumno (Aula Virtual): guarda al alumno y sus cursos matriculados
+	public static void iniciarAlumno(HttpServletRequest request, Alumno alumno, List<Matricula> cursos) {
+		HttpSession anterior = request.getSession(false);
+		if (anterior != null) {
+			anterior.invalidate();
+		}
+
+		HttpSession session = request.getSession(true);
+		session.setMaxInactiveInterval(Constantes.TIEMPO_INACTIVIDAD);
+		session.setAttribute(Constantes.SESION_ALUMNO, alumno);
+		session.setAttribute(Constantes.SESION_CURSOS_ALUMNO, cursos);
+
+		mostrarInfo(session);
+	}
+
+	public static Alumno getAlumno(HttpServletRequest request) {
+		HttpSession session = request.getSession(false);
+		if (session == null) {
+			return null;
+		}
+		return (Alumno) session.getAttribute(Constantes.SESION_ALUMNO);
+	}
+
 	public static Usuario getUsuario(HttpServletRequest request) {
 		HttpSession session = request.getSession(false);
 		if(session == null) {

@@ -2,6 +2,7 @@ package interfaces;
 
 import java.util.List;
 
+import entidades.Curso;
 import entidades.Docente;
 import entidades.Especialidad;
 
@@ -20,6 +21,9 @@ public interface DocenteInterface {
 	boolean existeCorreo(String correo, int idExcluir);
 	
 	List<Especialidad> listarEspecialidades();
+
+	// Cursos que dicta el docente que inicio sesion
+	List<Curso> listarCursosDocente(int idDocente);
 	
 
 }

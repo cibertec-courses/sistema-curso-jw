@@ -9,14 +9,24 @@
 	boolean menuMant = menuUri.endsWith("gestion-cursos.jsp")
 			|| menuUri.endsWith("listaDocente.jsp")
 			|| menuUri.endsWith("registroDocente.jsp");
+
+	// El docente solo ve sus cursos: su principal es otra y no tiene Mantenedores
+	entidades.Usuario menuUsuario = utils.SesionProject.getUsuario(request);
+	boolean menuDocente = menuUsuario != null
+			&& utils.Constantes.ROL_DOCENTE_STRING.equals(menuUsuario.getRol().getNombre());
+	String menuPrincipal = menuDocente ? "DocenteServlet?type=miscursos" : "index.jsp";
+	if (menuDocente) {
+		menuInicio = menuUri.endsWith("DocenteServlet"); // principalDocente.jsp se abre con forward
+	}
 %>
 
 <header class="mb-3">
 	<nav>
 		<ul class="nav nav-tabs">
 			<li class="nav-item">
-				<a class="nav-link <%= menuInicio ? "active" : "" %>" href="index.jsp"> Principal  </a>
+				<a class="nav-link <%= menuInicio ? "active" : "" %>" href="<%= menuPrincipal %>"> Principal  </a>
 			</li>
+			<% if (!menuDocente) { %>
 			<li class="nav-item dropdown">
 				<a class="nav-link dropdown-toggle <%= menuMant ? "active" : "" %>" data-bs-toggle="dropdown" href="#" role="button">Mantenedores</a>
 		        <ul class="dropdown-menu">
@@ -24,6 +34,7 @@
 		          <li><a class="dropdown-item" href="DocenteServlet?type=list">Docente</a></li>
 				</ul>
 			</li>
+			<% } %>
 		    <li class="nav-item">
 		      <a class="nav-link disabled" aria-disabled="true">Reportes</a>
 		    </li>

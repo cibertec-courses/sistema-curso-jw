@@ -39,6 +39,10 @@
 							<button type="submit" class="btn btn-primary w-100">Ingresar</button>
 						</form>
 
+						<p class="text-center small mt-3 mb-0">
+							<a href="loginAlumno.jsp">¿Eres alumno? Ingresa al Aula Virtual</a>
+						</p>
+
 					</div>
 				</div>
 			</div>

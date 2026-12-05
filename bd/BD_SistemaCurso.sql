@@ -147,6 +147,89 @@ INSERT INTO TB_Usuario (idUsuario, usuario, clave, nombres, apellidos, correo, i
   (9, 'inactivo',    SHA2('inactivo123', 256), 'Usuario',       'Bloqueado',   'inactivo@cibertec.edu.pe', 3, NULL, 0);
 
 -- =====================================================================
+-- AULA VIRTUAL: CARRERAS, ALUMNOS Y MATRICULAS
+-- =====================================================================
+
+CREATE TABLE TB_Carrera (
+  idCarrera  INT          NOT NULL AUTO_INCREMENT,
+  nombre     VARCHAR(50)  NOT NULL,
+  PRIMARY KEY (idCarrera),
+  UNIQUE KEY uk_carrera_nombre (nombre)
+);
+
+CREATE TABLE TB_Alumno (
+  idAlumno      INT          NOT NULL AUTO_INCREMENT,
+  codigo        VARCHAR(10)  NOT NULL,
+  clave         CHAR(64)     NOT NULL,
+  nombres       VARCHAR(50)  NOT NULL,
+  apellidos     VARCHAR(50)  NOT NULL,
+  correo        VARCHAR(80)  NOT NULL,
+  idCarrera     INT          NOT NULL,
+  ciclo         INT          NOT NULL,
+  estado        TINYINT(1)   NOT NULL DEFAULT 1,
+  ultimoAcceso  DATETIME     NULL,
+  PRIMARY KEY (idAlumno),
+  UNIQUE KEY uk_alumno_codigo (codigo),
+  UNIQUE KEY uk_alumno_correo (correo),
+  CONSTRAINT fk_alumno_carrera FOREIGN KEY (idCarrera)
+      REFERENCES TB_Carrera (idCarrera),
+  CONSTRAINT ck_alumno_ciclo CHECK (ciclo BETWEEN 1 AND 6)
+);
+
+CREATE TABLE TB_Matricula (
+  idMatricula     INT         NOT NULL AUTO_INCREMENT,
+  idAlumno        INT         NOT NULL,
+  idCurso         INT         NOT NULL,
+  periodo         VARCHAR(7)  NOT NULL,
+  fechaMatricula  DATE        NOT NULL,
+  PRIMARY KEY (idMatricula),
+  UNIQUE KEY uk_matricula (idAlumno, idCurso, periodo),
+  CONSTRAINT fk_matricula_alumno FOREIGN KEY (idAlumno)
+      REFERENCES TB_Alumno (idAlumno),
+  CONSTRAINT fk_matricula_curso FOREIGN KEY (idCurso)
+      REFERENCES TB_Curso (idCurso)
+);
+
+INSERT INTO TB_Carrera (idCarrera, nombre) VALUES
+  (1, 'Desarrollo de Software'),
+  (2, 'Computación e Informática'),
+  (3, 'Redes y Comunicaciones'),
+  (4, 'Ciberseguridad');
+
+-- Claves de todos los alumnos: alumno123 (cifradas con SHA2)
+-- El alumno i202610008 esta inactivo (estado = 0) y no debe poder ingresar
+INSERT INTO TB_Alumno (idAlumno, codigo, clave, nombres, apellidos, correo, idCarrera, ciclo, estado) VALUES
+  (1, 'i202610001', SHA2('alumno123', 256), 'Ana',      'Torres Quispe',  'i202610001@cibertec.edu.pe', 1, 3, 1),
+  (2, 'i202610002', SHA2('alumno123', 256), 'Bruno',    'Salas Medina',   'i202610002@cibertec.edu.pe', 1, 3, 1),
+  (3, 'i202610003', SHA2('alumno123', 256), 'Camila',   'Rojas Paredes',  'i202610003@cibertec.edu.pe', 2, 2, 1),
+  (4, 'i202610004', SHA2('alumno123', 256), 'Diego',    'Huaman Ccori',   'i202610004@cibertec.edu.pe', 3, 4, 1),
+  (5, 'i202610005', SHA2('alumno123', 256), 'Elena',    'Vargas Leon',    'i202610005@cibertec.edu.pe', 4, 1, 1),
+  (6, 'i202610006', SHA2('alumno123', 256), 'Fabio',    'Castillo Ruiz',  'i202610006@cibertec.edu.pe', 1, 5, 1),
+  (7, 'i202610007', SHA2('alumno123', 256), 'Gabriela', 'Paz Mendoza',    'i202610007@cibertec.edu.pe', 2, 3, 1),
+  (8, 'i202610008', SHA2('alumno123', 256), 'Hugo',     'Ramos Silva',    'i202610008@cibertec.edu.pe', 1, 3, 0);
+
+INSERT INTO TB_Matricula (idAlumno, idCurso, periodo, fechaMatricula) VALUES
+  (1, 20, '2026-II', '2026-08-03'),
+  (1, 8,  '2026-II', '2026-08-03'),
+  (1, 12, '2026-II', '2026-08-03'),
+  (1, 3,  '2026-II', '2026-08-03'),
+  (2, 20, '2026-II', '2026-08-04'),
+  (2, 8,  '2026-II', '2026-08-04'),
+  (2, 1,  '2026-II', '2026-08-04'),
+  (3, 8,  '2026-II', '2026-08-05'),
+  (3, 12, '2026-II', '2026-08-05'),
+  (4, 10, '2026-II', '2026-08-05'),
+  (4, 11, '2026-II', '2026-08-05'),
+  (5, 1,  '2026-II', '2026-08-06'),
+  (5, 14, '2026-II', '2026-08-06'),
+  (6, 21, '2026-II', '2026-08-06'),
+  (6, 15, '2026-II', '2026-08-06'),
+  (6, 20, '2026-II', '2026-08-06'),
+  (7, 20, '2026-II', '2026-08-07'),
+  (7, 3,  '2026-II', '2026-08-07'),
+  (8, 20, '2026-II', '2026-08-07');
+
+-- =====================================================================
 -- PROCEDIMIENTOS: ESPECIALIDADES
 -- =====================================================================
 
@@ -330,6 +413,52 @@ BEGIN
 END;
 
 -- =====================================================================
+-- PROCEDIMIENTOS: DOCENTE (SUS CURSOS)
+-- =====================================================================
+
+CREATE PROCEDURE sp_listar_cursos_docente(IN p_idDocente INT)
+BEGIN
+  SELECT c.idCurso, c.codigo, c.nombre, c.nivel
+  FROM TB_Curso c
+  WHERE c.idDocente = p_idDocente
+  ORDER BY c.nombre;
+END;
+
+-- =====================================================================
+-- PROCEDIMIENTOS: ALUMNOS (AULA VIRTUAL)
+-- =====================================================================
+
+CREATE PROCEDURE sp_login_alumno(
+  IN p_codigo VARCHAR(10),
+  IN p_clave  VARCHAR(50)
+)
+BEGIN
+  SELECT a.idAlumno, a.codigo, a.nombres, a.apellidos, a.correo,
+         a.ciclo, a.idCarrera, c.nombre AS carrera, a.ultimoAcceso
+  FROM TB_Alumno a
+  INNER JOIN TB_Carrera c ON a.idCarrera = c.idCarrera
+  WHERE a.codigo = p_codigo
+    AND a.clave = SHA2(p_clave, 256)
+    AND a.estado = 1;
+END;
+
+CREATE PROCEDURE sp_registrar_acceso_alumno(IN p_idAlumno INT)
+BEGIN
+  UPDATE TB_Alumno SET ultimoAcceso = NOW() WHERE idAlumno = p_idAlumno;
+END;
+
+CREATE PROCEDURE sp_listar_cursos_alumno(IN p_idAlumno INT)
+BEGIN
+  SELECT cu.codigo, cu.nombre, cu.nivel,
+         d.nombreCompleto AS docente, m.periodo
+  FROM TB_Matricula m
+  INNER JOIN TB_Curso cu  ON m.idCurso = cu.idCurso
+  INNER JOIN TB_Docente d ON cu.idDocente = d.idDocente
+  WHERE m.idAlumno = p_idAlumno
+  ORDER BY cu.nombre;
+END;
+
+-- =====================================================================
 -- COMPROBACION
 -- =====================================================================
 
@@ -337,3 +466,8 @@ CALL sp_listar_especialidades();
 CALL sp_listar_docentes();
 CALL sp_listar_cursos();
 CALL sp_login('admin', 'admin123');
+CALL sp_listar_cursos_docente(13);
+CALL sp_login_alumno('i202610001', 'alumno123');
+CALL sp_login_alumno('i202610001', 'claveMala');
+CALL sp_login_alumno('i202610008', 'alumno123');
+CALL sp_listar_cursos_alumno(1);

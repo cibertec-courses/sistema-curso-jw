@@ -1,8 +1,10 @@
 package dao;
 
+import interfaces.AlumnoInterface;
 import interfaces.CursoInterface;
 import interfaces.DocenteInterface;
 import interfaces.UsuarioInterface;
+import modelo.AlumnoModel;
 import modelo.CursoModel;
 import modelo.DocenteModel;
 import modelo.UsuarioModel;
@@ -25,6 +27,11 @@ public class MysqlDAOFactory extends DAOFactory{
 	public UsuarioInterface getUsuario() {
 		// TODO Auto-generated method stub
 		return new UsuarioModel();
+	}
+
+	@Override
+	public AlumnoInterface getAlumno() {
+		return new AlumnoModel();
 	}
 
 }

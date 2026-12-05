@@ -1,5 +1,6 @@
 package dao;
 
+import interfaces.AlumnoInterface;
 import interfaces.CursoInterface;
 import interfaces.DocenteInterface;
 import interfaces.UsuarioInterface;
@@ -20,6 +21,11 @@ public class SQLServerDAOFactory extends DAOFactory {
 	@Override
 	public UsuarioInterface getUsuario() {
 		// TODO Auto-generated method stub
+		return null;
+	}
+
+	@Override
+	public AlumnoInterface getAlumno() {
 		return null;
 	}
 
