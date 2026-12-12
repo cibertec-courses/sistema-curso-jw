@@ -1,0 +1,162 @@
+/* Estilos del sistema: se aplican encima de Bootstrap */
+:root {
+	--azul: #0d3b66;
+	--azul-oscuro: #092c4d;
+	--verde: #6ab023;
+	--fondo: #f3f5f8;
+	--borde: #dde3ea;
+	--texto-suave: #5b6b7c;
+}
+
+body {
+	background-color: var(--fondo);
+	min-height: 100vh;
+	display: flex;
+	flex-direction: column;
+}
+
+main {
+	flex: 1;
+}
+
+/* ===== Barra superior ===== */
+.barra {
+	background-color: var(--azul);
+	border-bottom: 3px solid var(--verde);
+	margin-bottom: 1.75rem;
+}
+
+.barra .navbar-brand {
+	font-weight: 600;
+}
+
+.barra .nav-link.active {
+	font-weight: 600;
+}
+
+/* ===== Titulo de cada pagina ===== */
+.titulo-pagina {
+	display: flex;
+	flex-wrap: wrap;
+	justify-content: space-between;
+	align-items: center;
+	gap: .75rem;
+	margin-bottom: 1.25rem;
+}
+
+.titulo-pagina h1 {
+	font-size: 1.6rem;
+	font-weight: 600;
+	color: var(--azul);
+	margin: 0;
+}
+
+.titulo-pagina p {
+	color: var(--texto-suave);
+	margin: 0;
+}
+
+/* ===== Tarjetas ===== */
+.card {
+	border: 1px solid var(--borde);
+	border-radius: .6rem;
+}
+
+.card-title {
+	color: var(--azul);
+	font-weight: 600;
+}
+
+.dato small {
+	display: block;
+	color: var(--texto-suave);
+}
+
+.icono-modulo {
+	font-size: 1.75rem;
+	color: var(--azul);
+}
+
+/* ===== Botones ===== */
+.btn-primary {
+	--bs-btn-bg: var(--azul);
+	--bs-btn-border-color: var(--azul);
+	--bs-btn-hover-bg: var(--azul-oscuro);
+	--bs-btn-hover-border-color: var(--azul-oscuro);
+	--bs-btn-active-bg: var(--azul-oscuro);
+	--bs-btn-active-border-color: var(--azul-oscuro);
+	--bs-btn-disabled-bg: var(--azul);
+	--bs-btn-disabled-border-color: var(--azul);
+}
+
+.btn-outline-primary {
+	--bs-btn-color: var(--azul);
+	--bs-btn-border-color: var(--azul);
+	--bs-btn-hover-bg: var(--azul);
+	--bs-btn-hover-border-color: var(--azul);
+	--bs-btn-active-bg: var(--azul);
+	--bs-btn-active-border-color: var(--azul);
+}
+
+.accordion {
+	--bs-accordion-active-bg: #e9eef4;
+	--bs-accordion-active-color: var(--azul);
+}
+
+/* ===== Tablas ===== */
+.tabla-datos thead {
+	--bs-table-bg: #e9eef4;
+	--bs-table-color: var(--azul);
+}
+
+.tabla-datos thead th {
+	font-weight: 600;
+	white-space: nowrap;
+}
+
+.tabla-datos td {
+	vertical-align: middle;
+}
+
+/* En pantallas pequenas la tabla se desliza sin mover toda la pagina */
+.dt-container .dt-layout-table {
+	overflow-x: auto;
+}
+
+.dt-container .page-link {
+	color: var(--azul);
+}
+
+.dt-container .page-item.active .page-link {
+	background-color: var(--azul);
+	border-color: var(--azul);
+	color: #fff;
+}
+
+.dt-container .dt-info {
+	color: var(--texto-suave);
+}
+
+/* ===== Resumen de la matricula ===== */
+.resumen {
+	display: flex;
+	flex-wrap: wrap;
+	justify-content: space-between;
+	align-items: center;
+	gap: 1rem;
+	border-top: 1px solid var(--borde);
+	margin-top: 1rem;
+	padding-top: 1rem;
+}
+
+/* ===== Login ===== */
+.acceso {
+	border-top: 4px solid var(--verde);
+}
+
+.pie {
+	color: var(--texto-suave);
+	font-size: .875rem;
+	text-align: center;
+	padding: 2rem 0 1rem;
+}

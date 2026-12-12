@@ -33,22 +33,21 @@
 <!DOCTYPE html>
 <html lang="es">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<%@ include file="/WEB-INF/cabecera.jspf" %>
 <title><%= editando ? "Actualizar Docente" : "Registrar Docente" %></title>
-<link rel="stylesheet"
-	href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css">
 </head>
-<body class="container mt-4">
+<body>
 
 	<%@ include file="/WEB-INF/menu.jspf"%>
+
+	<main class="container">
 
 	<div class="row justify-content-center">
 		<div class="col-lg-7">
 			<div class="card shadow-sm">
 				<div class="card-body p-4">
 
-					<h3 class="mb-3"><%= editando ? "Actualizar Docente" : "Registrar Docente" %></h3>
+					<h4 class="card-title mb-3"><%= editando ? "Actualizar Docente" : "Registrar Docente" %></h4>
 
 					<% if (errores != null && !errores.isEmpty()) { %>
 					<div class="alert alert-danger">
@@ -114,7 +113,7 @@
 						</div>
 
 						<button type="submit" class="btn btn-primary"><%= editando ? "Actualizar" : "Registrar" %></button>
-						<a href="DocenteServlet?type=list" class="btn btn-secondary">Volver
+						<a href="DocenteServlet?type=list" class="btn btn-outline-secondary">Volver
 							al listado</a>
 					</form>
 
@@ -123,9 +122,9 @@
 		</div>
 	</div>
 
-	<script
-		src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/js/bootstrap.bundle.min.js"></script>
-	<script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+	</main>
+
+	<%@ include file="/WEB-INF/pie.jspf" %>
 	<script
 		src="https://cdn.jsdelivr.net/npm/jquery-validation@1.21.0/dist/jquery.validate.min.js"></script>
 

@@ -5,45 +5,42 @@
 <!DOCTYPE html>
 <html lang="es">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<%@ include file="/WEB-INF/cabecera.jspf" %>
 <title>Aula Virtual - Matrícula</title>
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css">
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
 </head>
-<body class="bg-light">
+<body>
 
 	<%@ include file="/WEB-INF/menuAlumno.jspf" %>
 
 	<main class="container">
 
-		<%-- Hubo commit: el servlet redirige con el numero de boleta --%>
-		<c:if test="${not empty param.boleta}">
-			<div class="alert alert-success">
-				<i class="bi bi-check-circle"></i> Matrícula registrada. Boleta N.° <strong><c:out value="${param.boleta}" /></strong>.
-				<a href="principalAlumno.jsp" class="alert-link">Ver mis cursos</a>
+		<div class="titulo-pagina">
+			<div>
+				<h1>Matrícula ${periodo}</h1>
+				<p>Marque los cursos que desea llevar y confirme su matrícula.</p>
 			</div>
+			<a href="MatriculaServlet?type=misMatriculas" class="btn btn-outline-secondary"><i class="bi bi-receipt"></i> Mis matrículas</a>
+		</div>
+
+		<c:if test="${not empty param.boleta}">
+			<div class="alert alert-success">Matrícula registrada. Boleta N.° <strong><c:out value="${param.boleta}" /></strong></div>
 		</c:if>
-
-
 		<c:if test="${not empty error}">
-			<div class="alert alert-danger"><i class="bi bi-x-circle"></i> ${error}</div>
+			<div class="alert alert-danger">${error}</div>
 		</c:if>
 
-
+		<%-- Aqui escribe JavaScript la respuesta de Ajax --%>
 		<div id="mensaje"></div>
 
 		<div class="card shadow-sm">
 			<div class="card-body">
-				<h4 class="card-title mb-3">Matrícula ${periodo}</h4>
-
 				<form id="frmMatricula" action="MatriculaServlet" method="post">
 					<input type="hidden" name="type" value="registrar">
 
-					<table class="table table-striped table-hover align-middle">
-						<thead class="table-dark">
+					<table id="tablaMatricula" class="table table-hover tabla-datos" data-vacio="No hay cursos disponibles para matricularse.">
+						<thead>
 							<tr>
-								<th></th>
+								<th class="sin-orden"></th>
 								<th>Código</th>
 								<th>Curso</th>
 								<th>Nivel</th>
@@ -55,72 +52,89 @@
 						<tbody>
 							<c:forEach var="item" items="${data}">
 								<tr>
-									<td><input class="form-check-input" type="checkbox" name="chkCurso" value="${item.idCurso}"></td>
+									<td><input class="form-check-input" type="checkbox" name="chkCurso" value="${item.idCurso}" data-costo="${item.costo}" aria-label="Elegir ${item.nombre}"></td>
 									<td>${item.codigo}</td>
 									<td>${item.nombre}</td>
 									<td><ct:nivel valor="${item.nivel}" /></td>
 									<td>${item.docente.nombreCompleto}</td>
-									<td><span class="badge ${item.vacantes > 0 ? 'text-bg-success' : 'text-bg-danger'}">${item.vacantes}</span></td>
-									<td>S/ <fmt:formatNumber value="${item.costo}" pattern="0.00" /></td>
+									<td data-order="${item.vacantes}"><span class="badge ${item.vacantes > 0 ? 'text-bg-success' : 'text-bg-danger'}">${item.vacantes}</span></td>
+									<td data-order="${item.costo}" class="text-nowrap">S/ <fmt:formatNumber value="${item.costo}" pattern="0.00" /></td>
 								</tr>
 							</c:forEach>
-							<c:if test="${empty data}">
-								<tr>
-									<td colspan="7" class="text-center text-muted">No hay cursos disponibles para matricularse.</td>
-								</tr>
-							</c:if>
 						</tbody>
 					</table>
 
-					<button type="submit" id="btnMatricular" class="btn btn-primary"><i class="bi bi-check2-square"></i> Matricularme</button>
-					<a href="principalAlumno.jsp" class="btn btn-outline-secondary">Volver</a>
+					<div class="resumen">
+						<span><strong id="cantidad">0</strong> cursos elegidos &middot; Total: <strong>S/ <span id="total">0.00</span></strong></span>
+						<button type="submit" id="btnMatricular" class="btn btn-primary"><i class="bi bi-check2-square"></i> Matricularme</button>
+					</div>
 				</form>
 			</div>
 		</div>
 
 	</main>
 
-	<footer class="text-center text-muted small mt-5 mb-3">Cibertec - Lenguaje de Programación I</footer>
+	<%@ include file="/WEB-INF/pie.jspf" %>
+	<script>
+		$(function () {
+			const tabla = $('#tablaMatricula').DataTable(); // ya la activo tablas.js
+			const boton = document.getElementById('btnMatricular');
+			const mensaje = document.getElementById('mensaje');
 
-	<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/js/bootstrap.bundle.min.js"></script>
+			// DataTables solo deja en la pagina las filas visibles.
+			// Con tabla.$() se leen los marcados de TODAS las paginas.
+			function marcados() {
+				return tabla.$('input[name="chkCurso"]:checked');
+			}
 
-		<script>
-            const formulario = document.getElementById('frmMatricula');
-            const boton = document.getElementById('btnMatricular');
-            const mensaje = document.getElementById('mensaje');
+			function actualizarResumen() {
+				let total = 0;
+				marcados().each(function () {
+					total += Number(this.dataset.costo);
+				});
+				$('#cantidad').text(marcados().length);
+				$('#total').text(total.toFixed(2));
+			}
 
-            formulario.addEventListener('submit', async function (evento) {
-                evento.preventDefault();
-                boton.disabled = true;
+			$('#tablaMatricula').on('change', 'input[name="chkCurso"]', actualizarResumen);
 
-                const datos = new URLSearchParams(new FormData(formulario));
-                datos.set('type', 'ajax');
-                console.log('Enviando:', datos.toString());
+			$('#frmMatricula').on('submit', async function (evento) {
+				evento.preventDefault();
+				boton.disabled = true;
 
-                try {
-                    const respuesta = await fetch('MatriculaServlet', { method: 'POST', body: datos });
-                    const resultado = await respuesta.json();
-                    console.log('Respuesta:', resultado);
+				const datos = new URLSearchParams();
+				datos.append('type', 'ajax');
+				marcados().each(function () {
+					datos.append('chkCurso', this.value);
+				});
 
-                    mostrar(resultado.ok ? 'success' : 'danger', resultado.mensaje);
+				try {
+					const respuesta = await fetch('MatriculaServlet', { method: 'POST', body: datos });
+					const resultado = await respuesta.json();
 
-                    if (resultado.ok) {
-                        formulario.querySelectorAll('input[name="chkCurso"]:checked')
-                            .forEach(check => check.closest('tr').remove());
-                    }
-                } catch (error) {
-                    mostrar('danger', 'No se pudo leer la respuesta. Revise sus cursos o vuelva a iniciar sesión.');
-                }
+					mostrar(resultado.ok ? 'success' : 'danger', resultado.mensaje);
 
-                boton.disabled = false;
-            });
+					// Hubo commit: se quitan los cursos matriculados
+					if (resultado.ok) {
+						tabla.rows(marcados().closest('tr')).remove().draw(false);
+						actualizarResumen();
+					}
+				} catch (error) {
+					mostrar('danger', 'No se pudo leer la respuesta. Revise sus cursos o vuelva a iniciar sesión.');
+				}
 
-            function mostrar(color, texto) {
-                mensaje.className = 'alert alert-' + color;
-                mensaje.textContent = texto;
-            }
-        </script>
+				boton.disabled = false;
+			});
 
+			function mostrar(color, texto) {
+				mensaje.className = 'alert alert-' + color;
+				mensaje.textContent = texto;
+				mensaje.scrollIntoView({ block: 'center' });
+			}
 
+			// El navegador puede recordar los cursos marcados al recargar
+			actualizarResumen();
+		});
+	</script>
 </body>
 </html>

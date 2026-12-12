@@ -2,21 +2,22 @@
 <!DOCTYPE html>
 <html lang="es">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<%@ include file="/WEB-INF/cabecera.jspf" %>
 <title>Sistema de Cursos - Iniciar sesión</title>
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css">
 </head>
-<body class="bg-light">
+<body>
 
 	<div class="container">
 		<div class="row justify-content-center align-items-center vh-100">
 			<div class="col-sm-8 col-md-6 col-lg-4">
-				<div class="card shadow">
+				<div class="card shadow-sm acceso">
 					<div class="card-body p-4">
 
-						<h4 class="text-center mb-1">Sistema de Cursos</h4>
-						<p class="text-center text-muted mb-4">Ingrese sus credenciales</p>
+						<div class="text-center mb-4">
+							<i class="bi bi-building icono-modulo"></i>
+							<h4 class="card-title mb-0">Sistema de Cursos</h4>
+							<p class="text-muted mb-0">Ingrese sus credenciales</p>
+						</div>
 
 						<div class="alert alert-danger ${empty mensaje ? 'd-none' : ''}">${mensaje}</div>
 						<div class="alert alert-success ${empty param.salir ? 'd-none' : ''}">Sesión cerrada correctamente.</div>

@@ -1,52 +1,52 @@
 <%@ page language="java" contentType="text/html; charset=UTF-8" pageEncoding="UTF-8"%>
-<%@ page import="java.util.List, entidades.Matricula, utils.Constantes, utils.SesionProject"%>
+<%@ taglib prefix="c" uri="http://java.sun.com/jsp/jstl/core"%>
+<%@ taglib prefix="ct" uri="/WEB-INF/etiquetas.tld"%>
 <%
 	// Sin alumno en sesion no se puede entrar: vuelve al login del Aula Virtual
-	if (SesionProject.getAlumno(request) == null) {
+	if (utils.SesionProject.getAlumno(request) == null) {
 		response.sendRedirect("loginAlumno.jsp");
 		return;
 	}
-	List<Matricula> cursos = (List<Matricula>) session.getAttribute(Constantes.SESION_CURSOS_ALUMNO);
 %>
 <!DOCTYPE html>
 <html lang="es">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Aula Virtual - Principal</title>
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css">
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+<%@ include file="/WEB-INF/cabecera.jspf" %>
+<title>Aula Virtual - Mis cursos</title>
 </head>
-<body class="bg-light">
+<body>
 
 	<%@ include file="/WEB-INF/menuAlumno.jspf" %>
 
 	<main class="container">
 
+		<div class="titulo-pagina">
+			<div>
+				<h1>Hola, ${sessionScope.alumnoLogueado.nombreCompleto}</h1>
+				<p>Último acceso: ${sessionScope.alumnoLogueado.ultimoAccesoTexto}</p>
+			</div>
+			<a href="MatriculaServlet?type=list" class="btn btn-primary"><i class="bi bi-check2-square"></i> Matricularme</a>
+		</div>
+
 		<%-- Datos del alumno en sesion --%>
 		<div class="card shadow-sm mb-4">
 			<div class="card-body">
-				<h4 class="card-title mb-3">Bienvenido(a), ${sessionScope.alumnoLogueado.nombreCompleto}</h4>
 				<div class="row g-3">
-					<div class="col-md-4">
-						<small class="text-muted d-block">Código</small>
+					<div class="col-6 col-lg-3 dato">
+						<small>Código</small>
 						<strong>${sessionScope.alumnoLogueado.codigo}</strong>
 					</div>
-					<div class="col-md-4">
-						<small class="text-muted d-block">Carrera</small>
+					<div class="col-6 col-lg-3 dato">
+						<small>Carrera</small>
 						<strong>${sessionScope.alumnoLogueado.carrera.nombre}</strong>
 					</div>
-					<div class="col-md-4">
-						<small class="text-muted d-block">Ciclo</small>
+					<div class="col-6 col-lg-2 dato">
+						<small>Ciclo</small>
 						<strong>${sessionScope.alumnoLogueado.ciclo}</strong>
 					</div>
-					<div class="col-md-4">
-						<small class="text-muted d-block">Correo</small>
+					<div class="col-12 col-lg-4 dato">
+						<small>Correo</small>
 						<strong>${sessionScope.alumnoLogueado.correo}</strong>
-					</div>
-					<div class="col-md-4">
-						<small class="text-muted d-block">Último acceso</small>
-						<strong>${sessionScope.alumnoLogueado.ultimoAccesoTexto}</strong>
 					</div>
 				</div>
 			</div>
@@ -55,9 +55,9 @@
 		<%-- Cursos matriculados del alumno en sesion --%>
 		<div class="card shadow-sm">
 			<div class="card-body">
-				<h5 class="card-title">Mis cursos matriculados</h5>
-				<table class="table table-striped table-hover align-middle mb-0">
-					<thead class="table-dark">
+				<h5 class="card-title mb-3">Mis cursos matriculados</h5>
+				<table class="table table-hover tabla-datos" data-vacio="No tiene cursos matriculados.">
+					<thead>
 						<tr>
 							<th>Código</th>
 							<th>Curso</th>
@@ -67,21 +67,15 @@
 						</tr>
 					</thead>
 					<tbody>
-					<% if (cursos == null || cursos.isEmpty()) { %>
-						<tr>
-							<td colspan="5" class="text-center text-muted">No tiene cursos matriculados.</td>
-						</tr>
-					<% } else { %>
-						<% for (Matricula m : cursos) { %>
-						<tr>
-							<td><%= m.getCurso().getCodigo() %></td>
-							<td><%= m.getCurso().getNombre() %></td>
-							<td><%= m.getCurso().getNivel() %></td>
-							<td><%= m.getCurso().getDocente().getNombreCompleto() %></td>
-							<td><%= m.getPeriodo() %></td>
-						</tr>
-						<% } %>
-					<% } %>
+						<c:forEach var="item" items="${sessionScope.cursosAlumno}">
+							<tr>
+								<td>${item.curso.codigo}</td>
+								<td>${item.curso.nombre}</td>
+								<td><ct:nivel valor="${item.curso.nivel}" /></td>
+								<td>${item.curso.docente.nombreCompleto}</td>
+								<td>${item.periodo}</td>
+							</tr>
+						</c:forEach>
 					</tbody>
 				</table>
 			</div>
@@ -89,8 +83,6 @@
 
 	</main>
 
-	<footer class="text-center text-muted small mt-5 mb-3">Cibertec - Lenguaje de Programación I</footer>
-
-	<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/js/bootstrap.bundle.min.js"></script>
+	<%@ include file="/WEB-INF/pie.jspf" %>
 </body>
 </html>

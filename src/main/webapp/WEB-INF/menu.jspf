@@ -21,44 +21,50 @@
 	boolean menuDocente = utils.Constantes.ROL_DOCENTE_STRING.equals(menuUsuario.getRol().getNombre());
 	String menuPrincipal = menuDocente ? "DocenteServlet?type=miscursos" : "index.jsp";
 	if (menuDocente) {
-		menuInicio = menuUri.endsWith("DocenteServlet"); // principalDocente.jsp se abre con forward
+		menuInicio = menuUri.endsWith("principalDocente.jsp"); // se abre con forward desde DocenteServlet
 	}
 %>
 
-<header class="mb-3">
-	<nav>
-		<ul class="nav nav-tabs">
-			<li class="nav-item">
-				<a class="nav-link <%= menuInicio ? "active" : "" %>" href="<%= menuPrincipal %>"> Principal  </a>
-			</li>
-			<% if (!menuDocente) { %>
-			<li class="nav-item dropdown">
-				<a class="nav-link dropdown-toggle <%= menuMant ? "active" : "" %>" data-bs-toggle="dropdown" href="#" role="button">Mantenedores</a>
-		        <ul class="dropdown-menu">
-		          <li><a class="dropdown-item" href="CursoServlet?type=list">Cursos</a></li>
-		          <li><a class="dropdown-item" href="DocenteServlet?type=list">Docente</a></li>
-				</ul>
-			</li>
-			<% } %>
-		    <li class="nav-item">
-		      <a class="nav-link disabled" aria-disabled="true">Reportes</a>
-		    </li>
-		    <li class="nav-item">
-		      <a class="nav-link disabled" aria-disabled="true">Soporte</a>
-		    </li>
-		    
-		   <li class="nav-item dropdown ms-auto">
-				<a class="nav-link dropdown-toggle" data-bs-toggle="dropdown" href="#" role="button">
-					${sessionScope.usuarioLogueado.nombreCompleto}
-					<span class="badge text-bg-secondary">${sessionScope.usuarioLogueado.rol.nombre}</span>
-				</a>
-				<ul class="dropdown-menu dropdown-menu-end">
-					<li><a class="dropdown-item" href="UsuarioServlet?type=misdatos">Mis datos</a></li>
-					<li><hr class="dropdown-divider"></li>
-					<li><a class="dropdown-item text-danger" href="LoginServlet?type=logout">Cerrar sesión</a></li>
-				</ul>
-			</li>
-			
-		</ul>
-	</nav>
-</header>
+<nav class="navbar navbar-expand-lg barra" data-bs-theme="dark">
+	<div class="container">
+		<a class="navbar-brand" href="<%= menuPrincipal %>"><i class="bi bi-building"></i> Sistema de Cursos</a>
+		<button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#menuPrincipal" aria-label="Abrir menú">
+			<span class="navbar-toggler-icon"></span>
+		</button>
+		<div class="collapse navbar-collapse" id="menuPrincipal">
+			<ul class="navbar-nav">
+				<li class="nav-item">
+					<a class="nav-link <%= menuInicio ? "active" : "" %>" href="<%= menuPrincipal %>">Principal</a>
+				</li>
+				<% if (!menuDocente) { %>
+				<li class="nav-item dropdown">
+					<a class="nav-link dropdown-toggle <%= menuMant ? "active" : "" %>" data-bs-toggle="dropdown" href="#" role="button">Mantenedores</a>
+					<ul class="dropdown-menu" data-bs-theme="light">
+						<li><a class="dropdown-item" href="CursoServlet?type=list"><i class="bi bi-book"></i> Cursos</a></li>
+						<li><a class="dropdown-item" href="DocenteServlet?type=list"><i class="bi bi-people"></i> Docentes</a></li>
+					</ul>
+				</li>
+				<% } %>
+				<li class="nav-item">
+					<a class="nav-link disabled" aria-disabled="true">Reportes</a>
+				</li>
+				<li class="nav-item">
+					<a class="nav-link disabled" aria-disabled="true">Soporte</a>
+				</li>
+			</ul>
+			<ul class="navbar-nav ms-auto">
+				<li class="nav-item dropdown">
+					<a class="nav-link dropdown-toggle" data-bs-toggle="dropdown" href="#" role="button">
+						<i class="bi bi-person-circle"></i> ${sessionScope.usuarioLogueado.nombreCompleto}
+						<span class="badge text-bg-light">${sessionScope.usuarioLogueado.rol.nombre}</span>
+					</a>
+					<ul class="dropdown-menu dropdown-menu-end" data-bs-theme="light">
+						<li><a class="dropdown-item" href="UsuarioServlet?type=misdatos"><i class="bi bi-person"></i> Mis datos</a></li>
+						<li><hr class="dropdown-divider"></li>
+						<li><a class="dropdown-item text-danger" href="LoginServlet?type=logout"><i class="bi bi-box-arrow-right"></i> Cerrar sesión</a></li>
+					</ul>
+				</li>
+			</ul>
+		</div>
+	</div>
+</nav>
