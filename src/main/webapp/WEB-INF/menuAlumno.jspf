@@ -10,6 +10,10 @@
 			<li class="nav-item">
 				<a class="nav-link" href="MatriculaServlet?type=list"><i class="bi bi-check2-square"></i> Matrícula</a>
 			</li>
+			<li class="nav-item">
+                <a class="nav-link" href="MatriculaServlet?type=misMatriculas"><i class="bi bi-receipt"></i> Mis matrículas</a>
+            </li>
+
 			<li class="nav-item dropdown">
 				<a class="nav-link dropdown-toggle" data-bs-toggle="dropdown" href="#" role="button">
 					<i class="bi bi-person-circle"></i> ${sessionScope.alumnoLogueado.nombreCompleto}

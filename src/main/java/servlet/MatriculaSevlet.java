@@ -24,12 +24,9 @@ public class MatriculaSevlet extends HttpServlet {
     private MatriculaInterface modelo = DAOFactory.getDaoFactory(DAOFactory.MYSQL).getMatricula();
     private AlumnoInterface modeloAlumno = DAOFactory.getDaoFactory(DAOFactory.MYSQL).getAlumno();
 
-
     @Override
     protected void service(HttpServletRequest req, HttpServletResponse resp) throws ServletException, IOException {
-        resp.setCharacterEncoding("UTF-8");
-
-        // Solo un alumno con sesion iniciada puede matricularse
+        req.setCharacterEncoding("UTF-8");
 
         Alumno alumno = SesionProject.getAlumno(req);
         if (alumno == null) {
@@ -49,44 +46,18 @@ public class MatriculaSevlet extends HttpServlet {
             case "ajax":
                 registrarAjax(req, resp, alumno);
                 break;
+            case "misMatriculas":
+                listarMatriculas(req, resp, alumno);
+                break;
+            case "anular":
+                anular(req, resp, alumno);
+                break;
             default:
                 listar(req, resp, alumno);
         }
-
-
-    }
-
-    private void registrarAjax(HttpServletRequest req, HttpServletResponse resp, Alumno alumno) throws IOException {
-        boolean ok = false;
-
-        String mensaje;
-        String[] marcados = req.getParameterValues("chkCurso");
-        if (marcados == null || marcados.length == 0) {
-            mensaje = "Seleccione un curso";
-        } else {
-            List<Integer> cursos = new ArrayList<>();
-            for (String id : marcados) {
-                cursos.add(Integer.parseInt(id));
-            }
-
-            int idBoleta = modelo.matricular(alumno.getIdAlumno(), Constantes.PERIODO_MATRICULA, cursos);
-            if(idBoleta == 0) {
-                mensaje = "No se completo la matricula y no se guardo ningun curso. Revise las vacantes";
-            }else{
-                ok = true;
-                mensaje = "Matricula registrado exitosamente. Boleta Nro. "+idBoleta;
-                req.getSession().setAttribute(Constantes.SESION_CURSOS_ALUMNO, modeloAlumno.listarCursos(alumno.getIdAlumno()));
-
-            }
-
-        }
-        resp.setContentType("application/json;charset=UTF-8");
-        resp.getWriter().print("{\"ok\": " + ok + ", \"mensaje\": \"" + mensaje + "\"}");
-
     }
 
     private void listar(HttpServletRequest req, HttpServletResponse resp, Alumno alumno) throws ServletException, IOException {
-        req.setCharacterEncoding("UTF-8");
         req.setAttribute("periodo", Constantes.PERIODO_MATRICULA);
         req.setAttribute("data", modelo.listarDisponibles(alumno.getIdAlumno(), Constantes.PERIODO_MATRICULA));
         req.getRequestDispatcher("matricula.jsp").forward(req, resp);
@@ -104,16 +75,66 @@ public class MatriculaSevlet extends HttpServlet {
         for (String id : marcados) {
             cursos.add(Integer.parseInt(id));
         }
+
         int idBoleta = modelo.matricular(alumno.getIdAlumno(), Constantes.PERIODO_MATRICULA, cursos);
 
         if (idBoleta == 0) {
-
-            req.setAttribute("error", "No se completo la matricula y no se guardo ningun curso. Revise las vacantes");
+            req.setAttribute("error", "No se completó la matrícula y no se guardó ningún curso. Revise las vacantes.");
             listar(req, resp, alumno);
             return;
         }
 
         req.getSession().setAttribute(Constantes.SESION_CURSOS_ALUMNO, modeloAlumno.listarCursos(alumno.getIdAlumno()));
         resp.sendRedirect("MatriculaServlet?type=list&boleta=" + idBoleta);
+    }
+
+    private void registrarAjax(HttpServletRequest req, HttpServletResponse resp, Alumno alumno) throws IOException {
+        boolean ok = false;
+        String mensaje;
+
+        String[] marcados = req.getParameterValues("chkCurso");
+        if (marcados == null || marcados.length == 0) {
+            mensaje = "Seleccione al menos un curso";
+        } else {
+            List<Integer> cursos = new ArrayList<>();
+            for (String id : marcados) {
+                cursos.add(Integer.parseInt(id));
+            }
+
+            int idBoleta = modelo.matricular(alumno.getIdAlumno(), Constantes.PERIODO_MATRICULA, cursos);
+
+            if (idBoleta == 0) {
+                mensaje = "No se completó la matrícula y no se guardó ningún curso. Revise las vacantes.";
+            } else {
+                ok = true;
+                mensaje = "Matrícula registrada. Boleta N.° " + idBoleta;
+                req.getSession().setAttribute(Constantes.SESION_CURSOS_ALUMNO, modeloAlumno.listarCursos(alumno.getIdAlumno()));
+            }
+        }
+
+        resp.setContentType("application/json;charset=UTF-8");
+        resp.getWriter().print("{\"ok\": " + ok + ", \"mensaje\": \"" + mensaje + "\"}");
+    }
+
+    private void listarMatriculas(HttpServletRequest req, HttpServletResponse resp, Alumno alumno) throws ServletException, IOException {
+        req.setAttribute("periodo", Constantes.PERIODO_MATRICULA);
+        req.setAttribute("data", modelo.listarMatriculas(alumno.getIdAlumno(), Constantes.PERIODO_MATRICULA));
+        req.getRequestDispatcher("misMatriculas.jsp").forward(req, resp);
+    }
+
+    private void anular(HttpServletRequest req, HttpServletResponse resp, Alumno alumno) throws IOException {
+        int idMatricula = Integer.parseInt(req.getParameter("idMatricula"));
+        boolean ok = modelo.anular(alumno.getIdAlumno(), idMatricula);
+        String mensaje;
+
+        if (ok) {
+            mensaje = "Matrícula anulada";
+            req.getSession().setAttribute(Constantes.SESION_CURSOS_ALUMNO, modeloAlumno.listarCursos(alumno.getIdAlumno()));
+        } else {
+            mensaje = "No se pudo anular la matrícula. No se hizo ningún cambio.";
+        }
+
+        resp.setContentType("application/json;charset=UTF-8");
+        resp.getWriter().print("{\"ok\": " + ok + ", \"mensaje\": \"" + mensaje + "\"}");
     }
 }
