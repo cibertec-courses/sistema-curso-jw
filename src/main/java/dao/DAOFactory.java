@@ -1,9 +1,6 @@
 package dao;
 
-import interfaces.AlumnoInterface;
-import interfaces.CursoInterface;
-import interfaces.DocenteInterface;
-import interfaces.UsuarioInterface;
+import interfaces.*;
 
 public abstract class DAOFactory {
 	/// Constantes que definen las fuentes datos 
@@ -18,7 +15,8 @@ public abstract class DAOFactory {
 	public abstract DocenteInterface getDocente();
 	public abstract UsuarioInterface getUsuario();
 	public abstract AlumnoInterface getAlumno();
-	
+	public abstract MatriculaInterface getMatricula();
+
 	public static DAOFactory getDaoFactory (int tipo) {
 		// TODO Auto-generated constructor stub
 		switch (tipo) {
