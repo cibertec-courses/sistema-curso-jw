@@ -7,6 +7,8 @@ public class Matricula implements Serializable {
 
 	private static final long serialVersionUID = 1L;
 
+	private int idMatricula;
+	private int idBoleta;
 	private Curso curso;
 	private String periodo;
 
@@ -26,4 +28,19 @@ public class Matricula implements Serializable {
 		this.periodo = periodo;
 	}
 
+    public int getIdMatricula() {
+        return idMatricula;
+    }
+
+    public void setIdMatricula(int idMatricula) {
+        this.idMatricula = idMatricula;
+    }
+
+    public int getIdBoleta() {
+        return idBoleta;
+    }
+
+    public void setIdBoleta(int idBoleta) {
+        this.idBoleta = idBoleta;
+    }
 }

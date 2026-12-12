@@ -548,6 +548,60 @@ WHERE idBoleta = p_idBoleta;
 END;
 
 -- =====================================================================
+-- PROCEDIMIENTOS: ANULAR MATRICULA (TRANSACCION)
+-- El total se recalcula con sp_actualizar_total_boleta
+-- =====================================================================
+
+-- Cursos del alumno en el periodo, con el id que se necesita para anular
+CREATE PROCEDURE sp_listar_matriculas_alumno(
+    IN p_idAlumno INT,
+    IN p_periodo  VARCHAR(7)
+)
+BEGIN
+SELECT m.idMatricula, m.idBoleta, c.codigo, c.nombre, c.nivel,
+       d.nombreCompleto AS docente, c.costo
+FROM TB_Matricula m
+         INNER JOIN TB_Curso c   ON m.idCurso = c.idCurso
+         INNER JOIN TB_Docente d ON c.idDocente = d.idDocente
+WHERE m.idAlumno = p_idAlumno
+  AND m.periodo = p_periodo
+ORDER BY c.nombre;
+END;
+
+-- 1. Busca la matricula: solo la encuentra si es del alumno y del periodo
+CREATE PROCEDURE sp_obtener_matricula(
+    IN p_idMatricula INT,
+    IN p_idAlumno    INT,
+    IN p_periodo     VARCHAR(7)
+)
+BEGIN
+SELECT idCurso, idBoleta
+FROM TB_Matricula
+WHERE idMatricula = p_idMatricula
+  AND idAlumno = p_idAlumno
+  AND periodo = p_periodo;
+END;
+
+-- 2. Elimina la matricula: afecta 0 filas si ya fue anulada
+CREATE PROCEDURE sp_eliminar_matricula(
+    IN p_idMatricula INT,
+    IN p_idAlumno    INT
+)
+BEGIN
+DELETE FROM TB_Matricula
+WHERE idMatricula = p_idMatricula
+  AND idAlumno = p_idAlumno;
+END;
+
+-- 3. Devuelve la vacante al curso
+CREATE PROCEDURE sp_devolver_vacante(IN p_idCurso INT)
+BEGIN
+UPDATE TB_Curso
+SET vacantes = vacantes + 1
+WHERE idCurso = p_idCurso;
+END;
+
+-- =====================================================================
 -- COMPROBACION
 -- =====================================================================
 
@@ -561,3 +615,4 @@ CALL sp_login_alumno('i202610001', 'claveMala');
 CALL sp_login_alumno('i202610008', 'alumno123');
 CALL sp_listar_cursos_alumno(1);
 CALL sp_listar_cursos_disponibles(1, '2027-I');
+CALL sp_listar_matriculas_alumno(1, '2026-II');

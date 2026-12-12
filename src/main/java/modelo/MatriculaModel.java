@@ -2,7 +2,9 @@ package modelo;
 
 import entidades.Curso;
 import entidades.Docente;
+import entidades.Matricula;
 import interfaces.MatriculaInterface;
+import utils.Constantes;
 import utils.MySQLConnection;
 
 import java.sql.CallableStatement;
@@ -69,6 +71,96 @@ public class MatriculaModel implements MatriculaInterface {
         return 0;
     }
 
+    @Override
+    public List<Matricula> listarMatriculas(int idAlumno, String periodo) {
+        List<Matricula> matriculas = new ArrayList<>();
+        try (Connection cn = MySQLConnection.getConnection();
+             CallableStatement cs = cn.prepareCall("{call sp_listar_matriculas_alumno(?,?)}")) {
+            cs.setInt(1, idAlumno);
+            cs.setString(2, periodo);
+            try (ResultSet rs = cs.executeQuery()) {
+                while (rs.next()) {
+                    Docente docente = new Docente();
+                    docente.setNombreCompleto(rs.getString("docente"));
+
+                    Curso curso = new Curso();
+                    curso.setCodigo(rs.getString("codigo"));
+                    curso.setNombre(rs.getString("nombre"));
+                    curso.setNivel(rs.getString("nivel"));
+                    curso.setCosto(rs.getDouble("costo"));
+                    curso.setDocente(docente);
+
+                    Matricula matricula = new Matricula();
+                    matricula.setIdMatricula(rs.getInt("idMatricula"));
+                    matricula.setIdBoleta(rs.getInt("idBoleta"));
+                    matricula.setPeriodo(periodo);
+                    matricula.setCurso(curso);
+                    matriculas.add(matricula);
+                }
+            }
+        } catch (Exception e) {
+            e.printStackTrace();
+        }
+        return matriculas;
+    }
+
+    @Override
+    public boolean anular(int idAlumno, int idMatricula) {
+        try (Connection cn = MySQLConnection.getConnection()) {
+            cn.setAutoCommit(false);
+            try {
+                int[] datos = obtenerMatricula(cn, idAlumno, idMatricula);
+                int idCurso = datos[0];
+                int idBoleta = datos[1];
+
+                eliminarMatricula(cn, idAlumno, idMatricula);
+                devolverVacante(cn, idCurso);
+                actulizarTotal(cn, idBoleta);
+
+                cn.commit();
+                System.out.println("COMMIT   : Matricula " + idMatricula + " anulada");
+                return true;
+            } catch (Exception e) {
+                cn.rollback();
+                System.out.println("ROLLBACK : " + e.getMessage());
+            }
+        } catch (Exception e) {
+            e.printStackTrace();
+        }
+        return false;
+    }
+
+    private int[] obtenerMatricula(Connection cn, int idAlumno, int idMatricula) throws SQLException {
+        try (CallableStatement cs = cn.prepareCall("{call sp_obtener_matricula(?,?,?)}")) {
+            cs.setInt(1, idMatricula);
+            cs.setInt(2, idAlumno);
+            cs.setString(3, Constantes.PERIODO_MATRICULA);
+            try (ResultSet rs = cs.executeQuery()) {
+                if (!rs.next()) {
+                    throw new SQLException("La matricula " + idMatricula + " no existe o no es del alumno");
+                }
+                return new int[]{rs.getInt("idCurso"), rs.getInt("idBoleta")};
+            }
+        }
+    }
+
+    private void eliminarMatricula(Connection cn, int idAlumno, int idMatricula) throws SQLException {
+        try (CallableStatement cs = cn.prepareCall("{call sp_eliminar_matricula(?,?)}")) {
+            cs.setInt(1, idMatricula);
+            cs.setInt(2, idAlumno);
+            if (cs.executeUpdate() == 0) {
+                throw new SQLException("La matricula " + idMatricula + " ya fue anulada");
+            }
+        }
+    }
+
+    private void devolverVacante(Connection cn, int idCurso) throws SQLException {
+        try (CallableStatement cs = cn.prepareCall("{call sp_devolver_vacante(?)}")) {
+            cs.setInt(1, idCurso);
+            cs.executeUpdate();
+        }
+    }
+
     private void actulizarTotal(Connection cn, int idBoleta) throws SQLException {
         try (CallableStatement cs = cn.prepareCall("{call sp_actualizar_total_boleta (?)}")) {
             cs.setInt(1, idBoleta);
@@ -77,7 +169,7 @@ public class MatriculaModel implements MatriculaInterface {
     }
 
     private void registrarCurso(Connection cn, int idBoleta, int idAlumno, int idCurso, String periodo) throws SQLException {
-        try (CallableStatement cs = cn.prepareCall("{call sp_registrar_matricula(?,?,?,?) }")){
+        try (CallableStatement cs = cn.prepareCall("{call sp_registrar_matricula(?,?,?,?) }")) {
             cs.setInt(1, idBoleta);
             cs.setInt(2, idAlumno);
             cs.setInt(3, idCurso);
@@ -88,10 +180,10 @@ public class MatriculaModel implements MatriculaInterface {
     }
 
     private void descontarVacantes(Connection cn, int idCurso) throws SQLException {
-        try(CallableStatement cs = cn.prepareCall("{call sp_descontar_vacante(?)}")){
+        try (CallableStatement cs = cn.prepareCall("{call sp_descontar_vacante(?)}")) {
             cs.setInt(1, idCurso);
-            if(cs.executeUpdate() == 0){
-                throw  new SQLException("El curso "+ idCurso+" no tiene vacante");
+            if (cs.executeUpdate() == 0) {
+                throw new SQLException("El curso " + idCurso + " no tiene vacante");
             }
         }
     }
