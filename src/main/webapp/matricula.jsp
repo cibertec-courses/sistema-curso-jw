@@ -84,40 +84,42 @@
 
 	<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/js/bootstrap.bundle.min.js"></script>
 
-	<script>
-        const formulario = document.getElementById('frmMatricula');
-        const boton = document.getElementById('btnMatricular');
-        const mensaje = document.getElementById('mensaje');
+		<script>
+            const formulario = document.getElementById('frmMatricula');
+            const boton = document.getElementById('btnMatricular');
+            const mensaje = document.getElementById('mensaje');
 
-        formulario.addEventListener('submit', async function (evento) {
-            evento.preventDefault();
-            boton.disabled = true;
+            formulario.addEventListener('submit', async function (evento) {
+                evento.preventDefault();
+                boton.disabled = true;
 
-            const datos = new URLSearchParams(new FormData(formulario));
-            datos.set('type', 'ajax');
+                const datos = new URLSearchParams(new FormData(formulario));
+                datos.set('type', 'ajax');
+                console.log('Enviando:', datos.toString());
 
-            try {
-                const respuesta = await fetch('MatriculaServlet', { method: 'POST', body: datos });
-                const resultado = await respuesta.json();
+                try {
+                    const respuesta = await fetch('MatriculaServlet', { method: 'POST', body: datos });
+                    const resultado = await respuesta.json();
+                    console.log('Respuesta:', resultado);
 
-                mostrar(resultado.ok ? 'success' : 'danger', resultado.mensaje);
+                    mostrar(resultado.ok ? 'success' : 'danger', resultado.mensaje);
 
-                if (resultado.ok) {
-                    formulario.querySelectorAll('input[name="chkCurso"]:checked')
-                        .forEach(check => check.closest('tr').remove());
+                    if (resultado.ok) {
+                        formulario.querySelectorAll('input[name="chkCurso"]:checked')
+                            .forEach(check => check.closest('tr').remove());
+                    }
+                } catch (error) {
+                    mostrar('danger', 'No se pudo leer la respuesta. Revise sus cursos o vuelva a iniciar sesión.');
                 }
-            } catch (error) {
-                mostrar('danger', 'No se pudo leer la respuesta. Revise sus cursos o vuelva a iniciar sesión.');
+
+                boton.disabled = false;
+            });
+
+            function mostrar(color, texto) {
+                mensaje.className = 'alert alert-' + color;
+                mensaje.textContent = texto;
             }
-
-            boton.disabled = false;
-        });
-
-        function mostrar(color, texto) {
-            mensaje.className = 'alert alert-' + color;
-            mensaje.textContent = texto;
-        }
-    </script>
+        </script>
 
 
 </body>
