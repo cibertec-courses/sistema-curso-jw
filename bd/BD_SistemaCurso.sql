@@ -504,8 +504,8 @@ END;
 
 -- 1. Crea la boleta y devuelve su id
 CREATE PROCEDURE sp_registrar_boleta(
---     IN  p_idAlumno INT,
---     IN  p_periodo  VARCHAR(7),
+    IN  p_idAlumno INT,
+    IN  p_periodo  VARCHAR(7),
     OUT p_idBoleta INT
 )
 BEGIN

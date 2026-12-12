@@ -25,3 +25,7 @@ Servers/
 .DS_Store
 Thumbs.db
 desktop.ini
+
+# Archivos generados por IntelliJ IDEA
+/classes/
+/out/
