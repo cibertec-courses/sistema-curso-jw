@@ -25,16 +25,19 @@
 			</div>
 		</c:if>
 
-		<%-- Hubo rollback, o no se marco ningun curso --%>
+
 		<c:if test="${not empty error}">
 			<div class="alert alert-danger"><i class="bi bi-x-circle"></i> ${error}</div>
 		</c:if>
+
+
+		<div id="mensaje"></div>
 
 		<div class="card shadow-sm">
 			<div class="card-body">
 				<h4 class="card-title mb-3">Matrícula ${periodo}</h4>
 
-				<form action="MatriculaServlet" method="post">
+				<form id="frmMatricula" action="MatriculaServlet" method="post">
 					<input type="hidden" name="type" value="registrar">
 
 					<table class="table table-striped table-hover align-middle">
@@ -69,7 +72,7 @@
 						</tbody>
 					</table>
 
-					<button type="submit" class="btn btn-primary"><i class="bi bi-check2-square"></i> Matricularme</button>
+					<button type="submit" id="btnMatricular" class="btn btn-primary"><i class="bi bi-check2-square"></i> Matricularme</button>
 					<a href="principalAlumno.jsp" class="btn btn-outline-secondary">Volver</a>
 				</form>
 			</div>
@@ -77,8 +80,43 @@
 
 	</main>
 
-	<footer class="text-center text-muted small mt-5 mb-3">Cibertec - Lenguaje de Programación I</footer>
+	<footer class="text-center text-muted small mt-5 mb-3">Cibertec - Lenguaje de Programación I</footer>"https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/js/bootstrap.bundle.min.js"></script>
 
-	<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/js/bootstrap.bundle.min.js"></script>
+	<script>
+        const formulario = document.getElementById('frmMatricula');
+        const boton = document.getElementById('btnMatricular');
+        const mensaje = document.getElementById('mensaje');
+
+        formulario.addEventListener('submit', async function (evento) {
+            evento.preventDefault();
+            boton.disabled = true;
+
+            const datos = new URLSearchParams(new FormData(formulario));
+            datos.set('type', 'ajax');
+
+            try {
+                const respuesta = await fetch('MatriculaServlet', { method: 'POST', body: datos });
+                const resultado = await respuesta.json();
+
+                mostrar(resultado.ok ? 'success' : 'danger', resultado.mensaje);
+
+                if (resultado.ok) {
+                    formulario.querySelectorAll('input[name="chkCurso"]:checked')
+                        .forEach(check => check.closest('tr').remove());
+                }
+            } catch (error) {
+                mostrar('danger', 'No se pudo leer la respuesta. Revise sus cursos o vuelva a iniciar sesión.');
+            }
+
+            boton.disabled = false;
+        });
+
+        function mostrar(color, texto) {
+            mensaje.className = 'alert alert-' + color;
+            mensaje.textContent = texto;
+        }
+    </script>
+
+
 </body>
 </html>

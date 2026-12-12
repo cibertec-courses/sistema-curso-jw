@@ -46,11 +46,42 @@ public class MatriculaSevlet extends HttpServlet {
             case "registrar":
                 registrar(req, resp, alumno);
                 break;
-
+            case "ajax":
+                registrarAjax(req, resp, alumno);
+                break;
             default:
                 listar(req, resp, alumno);
         }
 
+
+    }
+
+    private void registrarAjax(HttpServletRequest req, HttpServletResponse resp, Alumno alumno) throws IOException {
+        boolean ok = false;
+
+        String mensaje;
+        String[] marcados = req.getParameterValues("chkCurso");
+        if (marcados == null || marcados.length == 0) {
+            mensaje = "Seleccione un curso";
+        } else {
+            List<Integer> cursos = new ArrayList<>();
+            for (String id : marcados) {
+                cursos.add(Integer.parseInt(id));
+            }
+
+            int idBoleta = modelo.matricular(alumno.getIdAlumno(), Constantes.PERIODO_MATRICULA, cursos);
+            if(idBoleta == 0) {
+                mensaje = "No se completo la matricula y no se guardo ningun curso. Revise las vacantes";
+            }else{
+                ok = true;
+                mensaje = "Matricula registrado exitosamente. Boleta Nro. "+idBoleta;
+                req.getSession().setAttribute(Constantes.SESION_CURSOS_ALUMNO, modeloAlumno.listarCursos(alumno.getIdAlumno()));
+
+            }
+
+        }
+        resp.setContentType("application/json;charset=UTF-8");
+        resp.getWriter().print("{\"ok\": " + ok + ", \"mensaje\": \"" + mensaje + "\"}");
 
     }
 
