@@ -48,7 +48,8 @@
 						<h5 class="card-title">Mi sesión</h5>
 						<p class="card-text mb-1"><small>ID: ${pageContext.session.id}</small></p>
 						<p class="card-text mb-1">Usuario: ${sessionScope.usuarioLogueado.usuario}</p>
-						<p class="card-text">Expira tras ${(pageContext.session.maxInactiveInterval / 60).intValue()} min de inactividad</p>
+						<p class="card-text mb-1">Expira tras ${(pageContext.session.maxInactiveInterval / 60).intValue()} min de inactividad</p>
+						<p class="card-text">Usuarios conectados: <strong>${applicationScope.usuariosConectados}</strong></p>
 					</div>
 				</div>
 			</div>
