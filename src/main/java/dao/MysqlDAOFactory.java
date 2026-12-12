@@ -1,13 +1,7 @@
 package dao;
 
-import interfaces.AlumnoInterface;
-import interfaces.CursoInterface;
-import interfaces.DocenteInterface;
-import interfaces.UsuarioInterface;
-import modelo.AlumnoModel;
-import modelo.CursoModel;
-import modelo.DocenteModel;
-import modelo.UsuarioModel;
+import interfaces.*;
+import modelo.*;
 
 public class MysqlDAOFactory extends DAOFactory{
 
@@ -32,6 +26,11 @@ public class MysqlDAOFactory extends DAOFactory{
 	@Override
 	public AlumnoInterface getAlumno() {
 		return new AlumnoModel();
+	}
+
+	@Override
+	public MatriculaInterface getMatricula() {
+		return new MatriculaModel();
 	}
 
 }

@@ -1,9 +1,6 @@
 package dao;
 
-import interfaces.AlumnoInterface;
-import interfaces.CursoInterface;
-import interfaces.DocenteInterface;
-import interfaces.UsuarioInterface;
+import interfaces.*;
 import modelo.CursoSqlServerModel;
 
 public class SQLServerDAOFactory extends DAOFactory {
@@ -26,6 +23,11 @@ public class SQLServerDAOFactory extends DAOFactory {
 
 	@Override
 	public AlumnoInterface getAlumno() {
+		return null;
+	}
+
+	@Override
+	public MatriculaInterface getMatricula() {
 		return null;
 	}
 

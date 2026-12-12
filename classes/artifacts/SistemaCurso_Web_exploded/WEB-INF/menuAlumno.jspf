@@ -4,6 +4,12 @@
 	<div class="container">
 		<a class="navbar-brand" href="principalAlumno.jsp"><i class="bi bi-mortarboard"></i> Aula Virtual</a>
 		<ul class="navbar-nav ms-auto">
+			<li class="nav-item">
+				<a class="nav-link" href="principalAlumno.jsp"><i class="bi bi-journal-text"></i> Mis cursos</a>
+			</li>
+			<li class="nav-item">
+				<a class="nav-link" href="MatriculaServlet?type=list"><i class="bi bi-check2-square"></i> Matrícula</a>
+			</li>
 			<li class="nav-item dropdown">
 				<a class="nav-link dropdown-toggle" data-bs-toggle="dropdown" href="#" role="button">
 					<i class="bi bi-person-circle"></i> ${sessionScope.alumnoLogueado.nombreCompleto}
