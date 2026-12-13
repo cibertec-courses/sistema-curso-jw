@@ -58,7 +58,7 @@ public class LoginAlumnoServlet extends HttpServlet {
 		// Primero se guarda en sesion (con el ultimo acceso anterior) y luego se registra el nuevo
 		SesionProject.iniciarAlumno(request, alumno, modelo.listarCursos(alumno.getIdAlumno()));
 		modelo.registrarAcceso(alumno.getIdAlumno());
-		response.sendRedirect("principalAlumno.jsp");
+		response.sendRedirect("MatriculaServlet?type=misCursos");
 	}
 
 	private void logout(HttpServletRequest request, HttpServletResponse response) throws ServletException, IOException {

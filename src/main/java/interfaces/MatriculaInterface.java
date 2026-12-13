@@ -1,5 +1,6 @@
 package interfaces;
 
+import entidades.Boleta;
 import entidades.Curso;
 import entidades.Matricula;
 
@@ -14,4 +15,10 @@ public interface MatriculaInterface {
 
     boolean anular(int idAlumno,int idMatricula);
 
+    Boleta obtenerBoleta(int idAlumno, int idBoleta);
+
+    // Notas del docente
+    List<Matricula> listarAlumnos(int idCurso, String periodo);
+
+    boolean guardarNotas(int idCurso, List<Matricula> notas);
 }

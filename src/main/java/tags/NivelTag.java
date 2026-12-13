@@ -24,15 +24,19 @@ public class NivelTag extends TagSupport {
 	@Override
 	public int doStartTag() throws JspException {
 		String color;
+		String texto = valor;
 		switch (valor) {
 		case "basico":
 			color = "success";
+			texto = "Básico";
 			break;
 		case "intermedio":
 			color = "warning";
+			texto = "Intermedio";
 			break;
 		case "avanzado":
 			color = "danger";
+			texto = "Avanzado";
 			break;
 		default:
 			color = "secondary";
@@ -40,7 +44,7 @@ public class NivelTag extends TagSupport {
 
 		try {
 			JspWriter out = pageContext.getOut();
-			out.print("<span class='badge text-bg-" + color + "'>" + valor + "</span>");
+			out.print("<span class='badge text-bg-" + color + "'>" + texto + "</span>");
 		} catch (IOException e) {
 			throw new JspException("Error en NivelTag: " + e.getMessage());
 		}

@@ -16,6 +16,7 @@ public abstract class DAOFactory {
 	public abstract UsuarioInterface getUsuario();
 	public abstract AlumnoInterface getAlumno();
 	public abstract MatriculaInterface getMatricula();
+	public abstract ReporteInterface getReporte();
 
 	public static DAOFactory getDaoFactory (int tipo) {
 		// TODO Auto-generated constructor stub

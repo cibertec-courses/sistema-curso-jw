@@ -1,4 +1,5 @@
 <%@ page language="java" contentType="text/html; charset=UTF-8" pageEncoding="UTF-8"%>
+<%@ taglib prefix="c" uri="http://java.sun.com/jsp/jstl/core"%>
 <!DOCTYPE html>
 <html lang="es">
 <head>
@@ -7,48 +8,47 @@
 </head>
 <body>
 
-	<div class="container">
-		<div class="row justify-content-center align-items-center vh-100">
-			<div class="col-sm-8 col-md-6 col-lg-4">
-				<div class="card shadow-sm acceso">
-					<div class="card-body p-4">
+	<div class="row g-0 flex-fill">
 
-						<div class="text-center mb-4">
-							<i class="bi bi-mortarboard icono-modulo"></i>
-							<h4 class="card-title mb-0">Aula Virtual</h4>
-							<p class="text-muted mb-0">Ingrese con su código de alumno</p>
-						</div>
+		<div class="col-lg-6 d-none d-lg-flex acceso-foto foto-alumno">
+			<h2>Tus cursos, tu matrícula y tus notas</h2>
+			<p class="mb-0">Todo tu avance en un solo lugar.</p>
+		</div>
 
-						<div class="alert alert-danger ${empty mensaje ? 'd-none' : ''}">${mensaje}</div>
-						<div class="alert alert-success ${empty param.salir ? 'd-none' : ''}">Sesión cerrada correctamente.</div>
+		<div class="col-lg-6 d-flex align-items-center justify-content-center bg-white">
+			<div class="acceso-form">
 
-						<form action="LoginAlumnoServlet" method="post">
-							<input type="hidden" name="type" value="login">
+				<a href="InicioServlet" class="small"><i class="bi bi-arrow-left"></i> Volver al inicio</a>
 
-							<div class="mb-3">
-								<label for="txtCodigo" class="form-label">Código de alumno</label>
-								<input type="text" class="form-control" id="txtCodigo" name="txtCodigo"
-									maxlength="10" placeholder="i202610001" required autofocus value="${param.txtCodigo}">
-							</div>
+				<h1 class="h3 mt-4 mb-1">Aula Virtual</h1>
+				<p class="text-muted mb-4">Ingrese con su código de alumno</p>
 
-							<div class="mb-3">
-								<label for="txtClave" class="form-label">Clave</label>
-								<input type="password" class="form-control" id="txtClave" name="txtClave"
-									maxlength="50" required>
-							</div>
+				<div class="alert alert-danger ${empty mensaje ? 'd-none' : ''}">${mensaje}</div>
+				<div class="alert alert-success ${empty param.salir ? 'd-none' : ''}">Sesión cerrada correctamente.</div>
 
-							<button type="submit" class="btn btn-primary w-100">Ingresar</button>
-						</form>
+				<form action="LoginAlumnoServlet" method="post">
+					<input type="hidden" name="type" value="login">
 
-						<p class="text-center small mt-3 mb-0">
-							<a href="login.jsp">Acceso del personal</a>
-						</p>
-
+					<div class="mb-3">
+						<label for="txtCodigo" class="form-label">Código de alumno</label>
+						<input type="text" class="form-control form-control-lg" id="txtCodigo" name="txtCodigo"
+							maxlength="10" placeholder="i202610001" required autofocus value="<c:out value="${param.txtCodigo}" />">
 					</div>
-				</div>
-				<p class="text-center text-muted small mt-3">Cibertec - Lenguaje de Programación I</p>
+
+					<div class="mb-4">
+						<label for="txtClave" class="form-label">Clave</label>
+						<input type="password" class="form-control form-control-lg" id="txtClave" name="txtClave"
+							maxlength="50" required>
+					</div>
+
+					<button type="submit" class="btn btn-primary btn-lg w-100">Ingresar</button>
+				</form>
+
+				<p class="text-center small mt-4 mb-0"><a href="login.jsp">¿Eres docente? Ingresa aquí</a></p>
+
 			</div>
 		</div>
+
 	</div>
 
 </body>

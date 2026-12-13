@@ -1,0 +1,24 @@
+<%@ page pageEncoding="UTF-8" %>
+<%-- Tarjeta de un curso: se incluye dentro de un c:forEach con var="item" --%>
+<div class="col-sm-6 col-lg-4">
+	<div class="card tarjeta-curso h-100">
+		<div class="tarjeta-portada ${item.nivel}"><i class="bi bi-journal-code"></i></div>
+		<div class="card-body d-flex flex-column">
+			<div class="d-flex justify-content-between mb-2">
+				<small class="text-muted">${item.codigo}</small>
+				<ct:nivel valor="${item.nivel}" />
+			</div>
+			<h5 class="card-title"><c:out value="${item.nombre}" /></h5>
+			<p class="text-muted small mb-3"><i class="bi bi-person"></i> ${item.docente.nombreCompleto}</p>
+			<div class="d-flex justify-content-between align-items-center mt-auto">
+				<strong>S/ <fmt:formatNumber value="${item.costo}" pattern="0.00" /></strong>
+				<c:choose>
+					<c:when test="${item.vacantes > 0}">
+						<a href="MatriculaServlet?type=list" class="btn btn-sm btn-outline-primary">Matricularme</a>
+					</c:when>
+					<c:otherwise><span class="badge text-bg-secondary">Sin vacantes</span></c:otherwise>
+				</c:choose>
+			</div>
+		</div>
+	</div>
+</div>

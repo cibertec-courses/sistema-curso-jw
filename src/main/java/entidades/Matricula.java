@@ -11,6 +11,8 @@ public class Matricula implements Serializable {
 	private int idBoleta;
 	private Curso curso;
 	private String periodo;
+	private Alumno alumno;
+	private Double nota; // null si el docente todavia no la registra
 
 	public Curso getCurso() {
 		return curso;
@@ -43,4 +45,20 @@ public class Matricula implements Serializable {
     public void setIdBoleta(int idBoleta) {
         this.idBoleta = idBoleta;
     }
+
+	public Alumno getAlumno() {
+		return alumno;
+	}
+
+	public void setAlumno(Alumno alumno) {
+		this.alumno = alumno;
+	}
+
+	public Double getNota() {
+		return nota;
+	}
+
+	public void setNota(Double nota) {
+		this.nota = nota;
+	}
 }

@@ -1,5 +1,6 @@
 <%@ page language="java" contentType="text/html; charset=UTF-8" pageEncoding="UTF-8"%>
 <%@ taglib prefix="c" uri="http://java.sun.com/jsp/jstl/core"%>
+<%@ taglib prefix="fmt" uri="http://java.sun.com/jsp/jstl/fmt"%>
 <%@ taglib prefix="ct" uri="/WEB-INF/etiquetas.tld"%>
 
 <%-- Si se abre directo, sin pasar por el Servlet, no hay datos --%>
@@ -38,7 +39,7 @@
 
 		<div class="row g-4 align-items-start">
 
-			<div class="col-lg-4">
+			<div class="col-lg-4 col-xl-3">
 				<div class="card shadow-sm">
 					<div class="card-body">
 						<h5 class="card-title mb-3">${editando ? "Actualizar curso" : "Registrar curso"}</h5>
@@ -73,6 +74,17 @@
 								</select>
 							</div>
 
+							<div class="row">
+								<div class="col-6 mb-3">
+									<label for="txtVacantes" class="form-label">Vacantes</label>
+									<input class="form-control" type="number" id="txtVacantes" name="txtVacantes" min="0" max="100" value="${empty curso ? 20 : curso.vacantes}" required>
+								</div>
+								<div class="col-6 mb-3">
+									<label for="txtCosto" class="form-label">Costo (S/)</label>
+									<input class="form-control" type="number" id="txtCosto" name="txtCosto" min="0" max="9999" step="0.01" value="${empty curso ? 150 : curso.costo}" required>
+								</div>
+							</div>
+
 							<button type="submit" class="btn btn-primary">${editando ? "Actualizar" : "Registrar"}</button>
 							<c:if test="${editando}">
 								<a href="CursoServlet?type=list" class="btn btn-outline-secondary">Cancelar</a>
@@ -82,28 +94,30 @@
 				</div>
 			</div>
 
-			<div class="col-lg-8">
+			<div class="col-lg-8 col-xl-9">
 				<div class="card shadow-sm">
 					<div class="card-body">
 						<table class="table table-hover tabla-datos" data-vacio="No hay cursos registrados.">
 							<thead>
 								<tr>
-									<th>Id</th>
 									<th>Código</th>
 									<th>Nombre</th>
 									<th>Nivel</th>
 									<th>Docente</th>
+									<th>Vacantes</th>
+									<th>Costo (S/)</th>
 									<th class="sin-orden">Acciones</th>
 								</tr>
 							</thead>
 							<tbody>
 								<c:forEach var="item" items="${data}">
 									<tr>
-										<td>${item.idCurso}</td>
 										<td>${item.codigo}</td>
 										<td>${item.nombre}</td>
 										<td><ct:nivel valor="${item.nivel}" /></td>
 										<td>${item.docente.nombreCompleto}</td>
+										<td>${item.vacantes}</td>
+										<td><fmt:formatNumber value="${item.costo}" pattern="0.00" /></td>
 										<td class="text-nowrap">
 											<a href="CursoServlet?type=get&id=${item.idCurso}" class="btn btn-sm btn-outline-primary" title="Editar"><i class="bi bi-pencil"></i></a>
 											<a href="CursoServlet?type=delete&id=${item.idCurso}" class="btn btn-sm btn-outline-danger" title="Eliminar"

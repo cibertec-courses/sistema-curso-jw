@@ -33,4 +33,8 @@ public class MysqlDAOFactory extends DAOFactory{
 		return new MatriculaModel();
 	}
 
+	@Override
+	public ReporteInterface getReporte() {
+		return new ReporteModel();
+	}
 }

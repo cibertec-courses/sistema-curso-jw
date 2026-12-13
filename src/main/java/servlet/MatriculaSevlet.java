@@ -2,6 +2,7 @@ package servlet;
 
 import dao.DAOFactory;
 import entidades.Alumno;
+import entidades.Boleta;
 import interfaces.AlumnoInterface;
 import interfaces.MatriculaInterface;
 import utils.Constantes;
@@ -48,6 +49,12 @@ public class MatriculaSevlet extends HttpServlet {
                 break;
             case "misMatriculas":
                 listarMatriculas(req, resp, alumno);
+                break;
+            case "misCursos":
+                misCursos(req, resp, alumno);
+                break;
+            case "boleta":
+                verBoleta(req, resp, alumno);
                 break;
             case "anular":
                 anular(req, resp, alumno);
@@ -120,6 +127,22 @@ public class MatriculaSevlet extends HttpServlet {
         req.setAttribute("periodo", Constantes.PERIODO_MATRICULA);
         req.setAttribute("data", modelo.listarMatriculas(alumno.getIdAlumno(), Constantes.PERIODO_MATRICULA));
         req.getRequestDispatcher("misMatriculas.jsp").forward(req, resp);
+    }
+
+    // Vuelve a leer los cursos para mostrar las notas que registro el docente
+    private void misCursos(HttpServletRequest req, HttpServletResponse resp, Alumno alumno) throws ServletException, IOException {
+        req.getSession().setAttribute(Constantes.SESION_CURSOS_ALUMNO, modeloAlumno.listarCursos(alumno.getIdAlumno()));
+        req.getRequestDispatcher("principalAlumno.jsp").forward(req, resp);
+    }
+
+    private void verBoleta(HttpServletRequest req, HttpServletResponse resp, Alumno alumno) throws ServletException, IOException {
+        Boleta boleta = modelo.obtenerBoleta(alumno.getIdAlumno(), Integer.parseInt(req.getParameter("id")));
+        if (boleta == null) {
+            resp.sendRedirect("MatriculaServlet?type=misMatriculas");
+            return;
+        }
+        req.setAttribute("boleta", boleta);
+        req.getRequestDispatcher("boleta.jsp").forward(req, resp);
     }
 
     private void anular(HttpServletRequest req, HttpServletResponse resp, Alumno alumno) throws IOException {

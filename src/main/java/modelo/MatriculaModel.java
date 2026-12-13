@@ -1,5 +1,7 @@
 package modelo;
 
+import entidades.Alumno;
+import entidades.Boleta;
 import entidades.Curso;
 import entidades.Docente;
 import entidades.Matricula;
@@ -128,6 +130,106 @@ public class MatriculaModel implements MatriculaInterface {
             e.printStackTrace();
         }
         return false;
+    }
+
+    @Override
+    public Boleta obtenerBoleta(int idAlumno, int idBoleta) {
+        Boleta boleta = null;
+        try (Connection cn = MySQLConnection.getConnection();
+             CallableStatement cs = cn.prepareCall("{call sp_obtener_boleta(?,?)}")) {
+            cs.setInt(1, idBoleta);
+            cs.setInt(2, idAlumno);
+            try (ResultSet rs = cs.executeQuery()) {
+                while (rs.next()) {
+                    // La cabecera se repite en cada fila: se lee solo en la primera
+                    if (boleta == null) {
+                        boleta = new Boleta();
+                        boleta.setIdBoleta(rs.getInt("idBoleta"));
+                        boleta.setPeriodo(rs.getString("periodo"));
+                        boleta.setFecha(rs.getTimestamp("fecha").toLocalDateTime());
+                        boleta.setTotal(rs.getDouble("total"));
+                    }
+                    Docente docente = new Docente();
+                    docente.setNombreCompleto(rs.getString("docente"));
+
+                    Curso curso = new Curso();
+                    curso.setCodigo(rs.getString("codigo"));
+                    curso.setNombre(rs.getString("nombre"));
+                    curso.setCosto(rs.getDouble("costo"));
+                    curso.setDocente(docente);
+                    boleta.getCursos().add(curso);
+                }
+            }
+        } catch (Exception e) {
+            e.printStackTrace();
+        }
+        return boleta;
+    }
+
+    @Override
+    public List<Matricula> listarAlumnos(int idCurso, String periodo) {
+        List<Matricula> lista = new ArrayList<>();
+        try (Connection cn = MySQLConnection.getConnection();
+             CallableStatement cs = cn.prepareCall("{call sp_listar_alumnos_curso(?,?)}")) {
+            cs.setInt(1, idCurso);
+            cs.setString(2, periodo);
+            try (ResultSet rs = cs.executeQuery()) {
+                while (rs.next()) {
+                    Alumno alumno = new Alumno();
+                    alumno.setCodigo(rs.getString("codigo"));
+                    alumno.setNombres(rs.getString("nombres"));
+                    alumno.setApellidos(rs.getString("apellidos"));
+                    alumno.setCorreo(rs.getString("correo"));
+
+                    Matricula m = new Matricula();
+                    m.setIdMatricula(rs.getInt("idMatricula"));
+                    m.setAlumno(alumno);
+                    double nota = rs.getDouble("nota");
+                    if (!rs.wasNull()) {
+                        m.setNota(nota);
+                    }
+                    lista.add(m);
+                }
+            }
+        } catch (Exception e) {
+            e.printStackTrace();
+        }
+        return lista;
+    }
+
+    // Transaccion: se guardan todas las notas o ninguna
+    @Override
+    public boolean guardarNotas(int idCurso, List<Matricula> notas) {
+        try (Connection cn = MySQLConnection.getConnection()) {
+            cn.setAutoCommit(false);
+            try {
+                for (Matricula m : notas) {
+                    registrarNota(cn, idCurso, m);
+                }
+                cn.commit();
+                System.out.println("COMMIT   : " + notas.size() + " notas del curso " + idCurso);
+                return true;
+            } catch (Exception e) {
+                cn.rollback();
+                System.out.println("ROLLBACK : " + e.getMessage());
+            }
+        } catch (Exception e) {
+            e.printStackTrace();
+        }
+        return false;
+    }
+
+    private void registrarNota(Connection cn, int idCurso, Matricula m) throws SQLException {
+        try (CallableStatement cs = cn.prepareCall("{call sp_registrar_nota(?,?,?)}")) {
+            cs.setInt(1, m.getIdMatricula());
+            cs.setInt(2, idCurso);
+            if (m.getNota() == null) {
+                cs.setNull(3, java.sql.Types.DECIMAL);
+            } else {
+                cs.setDouble(3, m.getNota());
+            }
+            cs.executeUpdate();
+        }
     }
 
     private int[] obtenerMatricula(Connection cn, int idAlumno, int idMatricula) throws SQLException {

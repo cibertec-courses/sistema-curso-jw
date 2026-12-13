@@ -48,6 +48,11 @@ public class CursoSqlServerModel implements CursoInterface {
 	}
 
 	@Override
+	public List<Curso> buscarCursos(String texto, String nivel) {
+		return new ArrayList<>(); // pendiente en SQL Server
+	}
+
+	@Override
 	public Curso obtenerCurso(int idCurso) {
 		Curso curso = null;
 		String sql = "{call sp_obtener_curso(?)}";

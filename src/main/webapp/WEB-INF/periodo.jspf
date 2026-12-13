@@ -1,0 +1,16 @@
+<%@ page pageEncoding="UTF-8" %>
+<%-- Lista de periodos: al elegir uno vuelve a abrir la misma pagina. La llena utils.Periodo --%>
+<form method="get" class="d-flex align-items-center gap-2 no-imprimir">
+	<c:if test="${not empty param.type}">
+		<input type="hidden" name="type" value="<c:out value="${param.type}" />">
+	</c:if>
+	<c:if test="${not empty param.id}">
+		<input type="hidden" name="id" value="<c:out value="${param.id}" />">
+	</c:if>
+	<label for="periodo" class="text-nowrap">Periodo</label>
+	<select id="periodo" name="periodo" class="form-select" onchange="this.form.submit()">
+		<c:forEach var="p" items="${periodos}">
+			<option ${p == periodo ? 'selected' : ''}>${p}</option>
+		</c:forEach>
+	</select>
+</form>

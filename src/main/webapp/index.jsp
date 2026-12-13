@@ -1,93 +1,106 @@
 <%@ page language="java" contentType="text/html; charset=UTF-8" pageEncoding="UTF-8"%>
+<%@ taglib prefix="c" uri="http://java.sun.com/jsp/jstl/core"%>
+<%@ taglib prefix="fmt" uri="http://java.sun.com/jsp/jstl/fmt"%>
+<%@ taglib prefix="ct" uri="/WEB-INF/etiquetas.tld"%>
+
+<%-- La portada necesita los cursos que envia InicioServlet --%>
+<c:if test="${cursos == null}">
+	<c:redirect url="InicioServlet" />
+</c:if>
 <!DOCTYPE html>
 <html lang="es">
 <head>
 <%@ include file="/WEB-INF/cabecera.jspf" %>
-<title>Cibertec - Principal</title>
+<title>Sistema de Cursos - Inicio</title>
 </head>
 <body>
 
-	<%@ include file="/WEB-INF/menu.jspf"%>
+	<%@ include file="/WEB-INF/menuPublico.jspf" %>
 
-	<main class="container">
+	<main>
 
-		<%-- Bienvenida: todo sale de la sesion usando EL --%>
-		<div class="titulo-pagina">
-			<div>
-				<h1>Bienvenido, ${sessionScope.usuarioLogueado.nombreCompleto}</h1>
-				<p>${sessionScope.usuarioLogueado.correo} &middot; Último acceso: ${sessionScope.usuarioLogueado.ultimoAccesoTexto}</p>
-			</div>
-		</div>
+		<%-- Portada: los dos ingresos al sistema --%>
+		<section class="portada">
+			<div class="container">
+				<div class="row align-items-center gy-4 gx-lg-5">
+					<div class="col-lg-6">
+						<h1>Aprende tecnología con cursos prácticos</h1>
+						<p class="lead">Matricúlate en línea, revisa tus cursos y consulta tus notas desde un solo lugar.</p>
 
-		<div class="row g-4 mb-4">
-			<div class="col-md-4">
-				<div class="card h-100 shadow-sm">
-					<div class="card-body d-flex flex-column align-items-start">
-						<i class="bi bi-book icono-modulo"></i>
-						<h5 class="card-title">Cursos</h5>
-						<p class="card-text">Registrar, listar, actualizar y eliminar cursos.</p>
-						<a href="CursoServlet?type=list" class="btn btn-primary mt-auto">Ir a Cursos</a>
+						<div class="row g-3 mt-1">
+							<div class="col-sm-6">
+								<a href="loginAlumno.jsp" class="ingreso ingreso-alumno">
+									<i class="bi bi-mortarboard-fill"></i>
+									<strong>Ingresar como alumno</strong>
+									<span>Cursos, matrícula y notas</span>
+								</a>
+							</div>
+							<div class="col-sm-6">
+								<a href="login.jsp" class="ingreso ingreso-docente">
+									<i class="bi bi-person-workspace"></i>
+									<strong>Ingresar como docente</strong>
+									<span>Mis cursos, alumnos y notas</span>
+								</a>
+							</div>
+						</div>
+					</div>
+					<div class="col-lg-6">
+						<img class="portada-foto" src="https://images.unsplash.com/photo-1522202176988-66273c2fd55f?w=1000&q=70" alt="Alumnos estudiando juntos con sus laptops">
 					</div>
 				</div>
 			</div>
-			<div class="col-md-4">
-				<div class="card h-100 shadow-sm">
-					<div class="card-body d-flex flex-column align-items-start">
-						<i class="bi bi-people icono-modulo"></i>
-						<h5 class="card-title">Docentes</h5>
-						<p class="card-text">Registrar, listar, actualizar y eliminar docentes.</p>
-						<a href="DocenteServlet?type=list" class="btn btn-primary mt-auto">Ir a Docentes</a>
-					</div>
-				</div>
-			</div>
-			<div class="col-md-4">
-				<div class="card h-100 shadow-sm">
-					<div class="card-body">
-						<i class="bi bi-person-check icono-modulo"></i>
-						<h5 class="card-title">Mi sesión</h5>
-						<p class="card-text mb-1">Usuario: <strong>${sessionScope.usuarioLogueado.usuario}</strong></p>
-						<p class="card-text mb-1">Usuarios conectados: <strong>${applicationScope.usuariosConectados}</strong></p>
-						<p class="card-text mb-1">Expira tras ${(pageContext.session.maxInactiveInterval / 60).intValue()} min de inactividad</p>
-						<p class="card-text text-muted small text-break mb-0">ID: ${pageContext.session.id}</p>
-					</div>
-				</div>
-			</div>
-		</div>
-
-		<%-- Acordeon: secciones que se abren y cierran --%>
-		<section class="accordion" id="noticias">
-
-			<article class="accordion-item">
-				<h2 class="accordion-header">
-					<button class="accordion-button" type="button"
-						data-bs-toggle="collapse" data-bs-target="#principales">
-						Principales Noticias</button>
-				</h2>
-				<div id="principales" class="accordion-collapse collapse show">
-					<div class="accordion-body">Lorem Ipsum is simply dummy text
-						of the printing and typesetting industry. Lorem Ipsum has been the
-						industry's standard dummy text ever since the 1500s, when an
-						unknown printer took a galley of type and scrambled it to make a
-						type specimen book. It has survived not only five centuries.</div>
-				</div>
-			</article>
-
-			<article class="accordion-item">
-				<h2 class="accordion-header">
-					<button class="accordion-button" type="button"
-						data-bs-toggle="collapse" data-bs-target="#ultimas">
-						Últimas Noticias</button>
-				</h2>
-				<div id="ultimas" class="accordion-collapse collapse show">
-					<div class="accordion-body">Lorem Ipsum is simply dummy text
-						of the printing and typesetting industry. Lorem Ipsum has been the
-						industry's standard dummy text ever since the 1500s, when an
-						unknown printer took a galley of type and scrambled it to make a
-						type specimen book. It has survived not only five centuries.</div>
-				</div>
-			</article>
-
 		</section>
+
+		<%-- Cursos: salen de la base de datos --%>
+		<section class="seccion">
+			<div class="container">
+				<div class="titulo-pagina">
+					<div>
+						<h2>Cursos disponibles</h2>
+						<p>${cursos.size()} cursos para empezar hoy</p>
+					</div>
+					<form action="InicioServlet" method="get" class="d-flex gap-2">
+						<input type="hidden" name="type" value="catalogo">
+						<input type="search" name="texto" class="form-control" placeholder="¿Qué quieres aprender?" aria-label="Buscar curso">
+						<button type="submit" class="btn btn-primary">Buscar</button>
+					</form>
+				</div>
+
+				<div class="row g-4">
+					<c:forEach var="item" items="${cursos}" end="5">
+						<%@ include file="/WEB-INF/tarjetaCurso.jspf" %>
+					</c:forEach>
+				</div>
+
+				<p class="text-center mt-4 mb-0">
+					<a href="InicioServlet?type=catalogo" class="btn btn-outline-primary">Ver todos los cursos</a>
+				</p>
+			</div>
+		</section>
+
+		<section class="seccion seccion-blanca" id="pasos">
+			<div class="container">
+				<h2 class="text-center mb-4">Matricúlate en tres pasos</h2>
+				<div class="row g-4 text-center">
+					<div class="col-md-4 paso">
+						<span>1</span>
+						<h5>Ingresa al Aula Virtual</h5>
+						<p class="text-muted">Usa tu código de alumno y tu clave.</p>
+					</div>
+					<div class="col-md-4 paso">
+						<span>2</span>
+						<h5>Elige tus cursos</h5>
+						<p class="text-muted">Revisa el nivel, el docente, las vacantes y el costo.</p>
+					</div>
+					<div class="col-md-4 paso">
+						<span>3</span>
+						<h5>Confirma tu matrícula</h5>
+						<p class="text-muted">El sistema genera tu boleta al instante.</p>
+					</div>
+				</div>
+			</div>
+		</section>
+
 	</main>
 
 	<%@ include file="/WEB-INF/pie.jspf" %>

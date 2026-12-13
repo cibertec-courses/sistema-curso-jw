@@ -17,13 +17,15 @@ public class CursoModel implements CursoInterface {
 	@Override
 	public int registarCurso(Curso curso) {
 		int value = 0;
-		String sql = "{call sp_registrar_curso(?,?,?,?)}";
+		String sql = "{call sp_registrar_curso(?,?,?,?,?,?)}";
 		try (Connection cn = MySQLConnection.getConnection();
 				CallableStatement cs = cn.prepareCall(sql)) {
 			cs.setString(1, curso.getCodigo());
 			cs.setString(2, curso.getNombre());
 			cs.setString(3, curso.getNivel());
 			cs.setInt(4, curso.getDocente().getIdDocente());
+			cs.setInt(5, curso.getVacantes());
+			cs.setDouble(6, curso.getCosto());
 			value = cs.executeUpdate();
 		} catch (Exception e) {
 			e.printStackTrace();
@@ -40,6 +42,25 @@ public class CursoModel implements CursoInterface {
 				ResultSet rs = cs.executeQuery()) {
 			while (rs.next()) {
 				lista.add(mapear(rs));
+			}
+		} catch (Exception e) {
+			e.printStackTrace();
+		}
+		return lista;
+	}
+
+	@Override
+	public List<Curso> buscarCursos(String texto, String nivel) {
+		List<Curso> lista = new ArrayList<>();
+		String sql = "{call sp_buscar_cursos(?,?)}";
+		try (Connection cn = MySQLConnection.getConnection();
+				CallableStatement cs = cn.prepareCall(sql)) {
+			cs.setString(1, texto);
+			cs.setString(2, nivel);
+			try (ResultSet rs = cs.executeQuery()) {
+				while (rs.next()) {
+					lista.add(mapear(rs));
+				}
 			}
 		} catch (Exception e) {
 			e.printStackTrace();
@@ -68,7 +89,7 @@ public class CursoModel implements CursoInterface {
 	@Override
 	public int actualizarCurso(Curso curso) {
 		int value = 0;
-		String sql = "{call sp_actualizar_curso(?,?,?,?,?)}";
+		String sql = "{call sp_actualizar_curso(?,?,?,?,?,?,?)}";
 		try (Connection cn = MySQLConnection.getConnection();
 				CallableStatement cs = cn.prepareCall(sql)) {
 			cs.setInt(1, curso.getIdCurso());
@@ -76,6 +97,8 @@ public class CursoModel implements CursoInterface {
 			cs.setString(3, curso.getNombre());
 			cs.setString(4, curso.getNivel());
 			cs.setInt(5, curso.getDocente().getIdDocente());
+			cs.setInt(6, curso.getVacantes());
+			cs.setDouble(7, curso.getCosto());
 			value = cs.executeUpdate();
 		} catch (Exception e) {
 			e.printStackTrace();
@@ -107,6 +130,8 @@ public class CursoModel implements CursoInterface {
 		curso.setCodigo(rs.getString("codigo"));
 		curso.setNombre(rs.getString("nombre"));
 		curso.setNivel(rs.getString("nivel"));
+		curso.setVacantes(rs.getInt("vacantes"));
+		curso.setCosto(rs.getDouble("costo"));
 		curso.setDocente(docente);
 		return curso;
 	}

@@ -31,4 +31,8 @@ public class SQLServerDAOFactory extends DAOFactory {
 		return null;
 	}
 
+	@Override
+	public ReporteInterface getReporte() {
+		return null;
+	}
 }

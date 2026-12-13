@@ -36,6 +36,7 @@
 							<th>Código</th>
 							<th>Curso</th>
 							<th>Nivel</th>
+							<th class="sin-orden"></th>
 						</tr>
 					</thead>
 					<tbody>
@@ -44,6 +45,7 @@
 								<td>${item.codigo}</td>
 								<td>${item.nombre}</td>
 								<td><ct:nivel valor="${item.nivel}" /></td>
+								<td class="text-end"><a href="NotaServlet?id=${item.idCurso}" class="btn btn-sm btn-outline-primary"><i class="bi bi-people"></i> Alumnos y notas</a></td>
 							</tr>
 						</c:forEach>
 					</tbody>

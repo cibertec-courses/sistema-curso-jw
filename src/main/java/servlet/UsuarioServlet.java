@@ -40,7 +40,6 @@ public class UsuarioServlet extends HttpServlet {
 	@Override
 	protected void service(HttpServletRequest req, HttpServletResponse resp) throws ServletException, IOException {
 		// TODO Auto-generated method stub
-		super.service(req, resp);
 		req.setCharacterEncoding("UTF-8");
 		
 		Usuario logueado = SesionProject.getUsuario(req);

@@ -63,7 +63,7 @@ public class LoginServlet extends HttpServlet {
 		if (Constantes.ROL_DOCENTE_STRING.equals(u.getRol().getNombre()) && u.getDocente() != null) {
 			response.sendRedirect("DocenteServlet?type=miscursos");
 		} else {
-			response.sendRedirect("index.jsp");
+			response.sendRedirect("ReporteServlet?type=panel");
 		}
 	}
 

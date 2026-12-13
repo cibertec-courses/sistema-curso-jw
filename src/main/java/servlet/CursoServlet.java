@@ -117,6 +117,8 @@ public class CursoServlet extends HttpServlet {
 		curso.setCodigo(request.getParameter("txtCodigo"));
 		curso.setNombre(request.getParameter("txtNombre"));
 		curso.setNivel(request.getParameter("txtNivel"));
+		curso.setVacantes(Integer.parseInt(request.getParameter("txtVacantes")));
+		curso.setCosto(Double.parseDouble(request.getParameter("txtCosto")));
 		curso.setDocente(docente);
 		return curso;
 	}

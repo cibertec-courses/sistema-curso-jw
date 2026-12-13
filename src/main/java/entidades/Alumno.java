@@ -17,6 +17,7 @@ public class Alumno implements Serializable {
 	private int ciclo;
 	private Carrera carrera;
 	private LocalDateTime ultimoAcceso;
+	private boolean activo;
 
 	public int getIdAlumno() {
 		return idAlumno;
@@ -80,6 +81,14 @@ public class Alumno implements Serializable {
 
 	public void setUltimoAcceso(LocalDateTime ultimoAcceso) {
 		this.ultimoAcceso = ultimoAcceso;
+	}
+
+	public boolean isActivo() {
+		return activo;
+	}
+
+	public void setActivo(boolean activo) {
+		this.activo = activo;
 	}
 
 	public String getNombreCompleto() {

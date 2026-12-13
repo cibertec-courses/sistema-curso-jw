@@ -58,7 +58,7 @@
 						<p class="text-muted small">Último acceso: ${sessionScope.usuarioLogueado.ultimoAccesoTexto}</p>
 
 						<button type="submit" class="btn btn-primary">Guardar cambios</button>
-						<a href="index.jsp" class="btn btn-outline-secondary">Volver</a>
+						<a href="<%= menuPrincipal %>" class="btn btn-outline-secondary">Volver</a>
 					</form>
 
 				</div>

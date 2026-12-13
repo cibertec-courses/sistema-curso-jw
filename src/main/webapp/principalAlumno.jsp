@@ -1,5 +1,6 @@
 <%@ page language="java" contentType="text/html; charset=UTF-8" pageEncoding="UTF-8"%>
 <%@ taglib prefix="c" uri="http://java.sun.com/jsp/jstl/core"%>
+<%@ taglib prefix="fmt" uri="http://java.sun.com/jsp/jstl/fmt"%>
 <%@ taglib prefix="ct" uri="/WEB-INF/etiquetas.tld"%>
 <%
 	// Sin alumno en sesion no se puede entrar: vuelve al login del Aula Virtual
@@ -64,6 +65,7 @@
 							<th>Nivel</th>
 							<th>Docente</th>
 							<th>Periodo</th>
+							<th>Nota</th>
 						</tr>
 					</thead>
 					<tbody>
@@ -74,6 +76,12 @@
 								<td><ct:nivel valor="${item.curso.nivel}" /></td>
 								<td>${item.curso.docente.nombreCompleto}</td>
 								<td>${item.periodo}</td>
+								<td data-order="${item.nota}">
+									<c:choose>
+										<c:when test="${item.nota == null}"><span class="text-muted">Pendiente</span></c:when>
+										<c:otherwise><strong class="${item.nota >= 13 ? 'text-success' : 'text-danger'}"><fmt:formatNumber value="${item.nota}" pattern="0.##" /></strong></c:otherwise>
+									</c:choose>
+								</td>
 							</tr>
 						</c:forEach>
 					</tbody>

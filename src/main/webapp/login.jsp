@@ -1,53 +1,54 @@
 <%@ page language="java" contentType="text/html; charset=UTF-8" pageEncoding="UTF-8"%>
+<%@ taglib prefix="c" uri="http://java.sun.com/jsp/jstl/core"%>
 <!DOCTYPE html>
 <html lang="es">
 <head>
 <%@ include file="/WEB-INF/cabecera.jspf" %>
-<title>Sistema de Cursos - Iniciar sesión</title>
+<title>Acceso docente - Iniciar sesión</title>
 </head>
 <body>
 
-	<div class="container">
-		<div class="row justify-content-center align-items-center vh-100">
-			<div class="col-sm-8 col-md-6 col-lg-4">
-				<div class="card shadow-sm acceso">
-					<div class="card-body p-4">
+	<div class="row g-0 flex-fill">
 
-						<div class="text-center mb-4">
-							<i class="bi bi-building icono-modulo"></i>
-							<h4 class="card-title mb-0">Sistema de Cursos</h4>
-							<p class="text-muted mb-0">Ingrese sus credenciales</p>
-						</div>
+		<div class="col-lg-6 d-none d-lg-flex acceso-foto foto-docente">
+			<h2>Organiza tus cursos y registra tus notas</h2>
+			<p class="mb-0">También ingresan por aquí los coordinadores y administradores.</p>
+		</div>
 
-						<div class="alert alert-danger ${empty mensaje ? 'd-none' : ''}">${mensaje}</div>
-						<div class="alert alert-success ${empty param.salir ? 'd-none' : ''}">Sesión cerrada correctamente.</div>
+		<div class="col-lg-6 d-flex align-items-center justify-content-center bg-white">
+			<div class="acceso-form">
 
-						<form action="LoginServlet" method="post">
-							<input type="hidden" name="type" value="login">
+				<a href="InicioServlet" class="small"><i class="bi bi-arrow-left"></i> Volver al inicio</a>
 
-							<div class="mb-3">
-								<label for="txtUsuario" class="form-label">Usuario</label>
-								<input type="text" class="form-control" id="txtUsuario" name="txtUsuario"
-									maxlength="30" required autofocus value="${param.txtUsuario}">
-							</div>
+				<h1 class="h3 mt-4 mb-1">Acceso docente</h1>
+				<p class="text-muted mb-4">Ingrese con su usuario del sistema</p>
 
-							<div class="mb-3">
-								<label for="txtClave" class="form-label">Clave</label>
-								<input type="password" class="form-control" id="txtClave" name="txtClave"
-									maxlength="50" required>
-							</div>
+				<div class="alert alert-danger ${empty mensaje ? 'd-none' : ''}">${mensaje}</div>
+				<div class="alert alert-success ${empty param.salir ? 'd-none' : ''}">Sesión cerrada correctamente.</div>
 
-							<button type="submit" class="btn btn-primary w-100">Ingresar</button>
-						</form>
+				<form action="LoginServlet" method="post">
+					<input type="hidden" name="type" value="login">
 
-						<p class="text-center small mt-3 mb-0">
-							<a href="loginAlumno.jsp">¿Eres alumno? Ingresa al Aula Virtual</a>
-						</p>
-
+					<div class="mb-3">
+						<label for="txtUsuario" class="form-label">Usuario</label>
+						<input type="text" class="form-control form-control-lg" id="txtUsuario" name="txtUsuario"
+							maxlength="30" required autofocus value="<c:out value="${param.txtUsuario}" />">
 					</div>
-				</div>
+
+					<div class="mb-4">
+						<label for="txtClave" class="form-label">Clave</label>
+						<input type="password" class="form-control form-control-lg" id="txtClave" name="txtClave"
+							maxlength="50" required>
+					</div>
+
+					<button type="submit" class="btn btn-primary btn-lg w-100">Ingresar</button>
+				</form>
+
+				<p class="text-center small mt-4 mb-0"><a href="loginAlumno.jsp">¿Eres alumno? Ingresa al Aula Virtual</a></p>
+
 			</div>
 		</div>
+
 	</div>
 
 </body>

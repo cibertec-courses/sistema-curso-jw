@@ -41,7 +41,7 @@
 					<tbody>
 						<c:forEach var="item" items="${data}">
 							<tr>
-								<td>${item.idBoleta}</td>
+								<td data-order="${item.idBoleta}"><a href="MatriculaServlet?type=boleta&id=${item.idBoleta}"><i class="bi bi-receipt"></i> N.° ${item.idBoleta}</a></td>
 								<td>${item.curso.codigo}</td>
 								<td>${item.curso.nombre}</td>
 								<td><ct:nivel valor="${item.curso.nivel}" /></td>
